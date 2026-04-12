@@ -4,6 +4,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { getUserSignals, getSignalById, createSignal, getUserTrades, closeTrade, getOrCreatePortfolioStats, calculatePortfolioStats } from "./db";
 import { invokeLLM } from "./_core/llm";
+import { generateRealTimeSignals, updateLiveSignals, closeSignal } from "./market-signals";
+import { z } from "zod";
 
 export const appRouter = router({
   system: systemRouter,
@@ -33,6 +35,23 @@ export const appRouter = router({
     }),
 
     // AI-powered signal generation with 85% success rate criteria
+    generateRealTime: protectedProcedure
+      .input(z.object({ symbols: z.array(z.string()) }))
+      .mutation(async ({ input, ctx }) => {
+        return await generateRealTimeSignals(input.symbols, ctx.user.id);
+      }),
+
+    updateLive: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        return await updateLiveSignals(ctx.user.id);
+      }),
+
+    closeRealTime: protectedProcedure
+      .input(z.object({ signalId: z.number(), exitPrice: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        return await closeSignal(input.signalId, input.exitPrice, ctx.user.id);
+      }),
+
     generateAiSignal: protectedProcedure
       .input((input: any) => input)
       .mutation(async ({ input, ctx }) => {
