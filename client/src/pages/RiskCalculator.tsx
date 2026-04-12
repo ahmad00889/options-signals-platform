@@ -157,7 +157,7 @@ export default function RiskCalculator() {
             <CardContent className="space-y-4">
               <div>
                 <label className="text-sm text-muted-foreground">المخاطرة لكل صفقة</label>
-                <p className="text-2xl font-bold text-yellow-500 mt-1">
+                <p className="metric-value text-yellow-500 mt-1">
                   {formatCurrency(riskPerTrade)}
                 </p>
               </div>

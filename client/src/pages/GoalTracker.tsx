@@ -112,7 +112,7 @@ export default function GoalTracker() {
 
               <div className="bg-popover rounded-lg p-3">
                 <p className="text-sm text-muted-foreground mb-1">الإسقاط السنوي</p>
-                <p className="text-2xl font-bold text-foreground">
+                <p className="metric-value text-foreground">
                   {formatCurrency(projectedYearly)}
                 </p>
               </div>
@@ -167,7 +167,7 @@ export default function GoalTracker() {
 
               <div className="bg-popover rounded-lg p-3">
                 <p className="text-sm text-muted-foreground mb-1">متوسط يومي</p>
-                <p className="text-2xl font-bold text-foreground">
+                <p className="metric-value text-foreground">
                   {formatCurrency(monthlyProgress / Math.max(1, new Date().getDate()))}
                 </p>
               </div>

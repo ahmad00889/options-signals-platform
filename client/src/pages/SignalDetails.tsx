@@ -144,7 +144,7 @@ export default function SignalDetails() {
             <CardContent className="space-y-4">
               <div>
                 <label className="text-sm text-muted-foreground">السعر</label>
-                <p className="text-2xl font-bold text-green-500 font-mono">
+                <p className="metric-value text-green-500 font-mono">
                   {formatCurrency(signal.entryPrice)}
                 </p>
               </div>
@@ -170,13 +170,13 @@ export default function SignalDetails() {
             <CardContent className="space-y-4">
               <div>
                 <label className="text-sm text-muted-foreground">الهدف</label>
-                <p className="text-2xl font-bold text-green-500 font-mono">
+                <p className="metric-value text-green-500 font-mono">
                   {formatCurrency(signal.exitPrice)}
                 </p>
               </div>
               <div>
                 <label className="text-sm text-muted-foreground">وقف الخسارة</label>
-                <p className="text-2xl font-bold text-red-500 font-mono">
+                <p className="metric-value text-red-500 font-mono">
                   {formatCurrency(signal.stopLoss)}
                 </p>
               </div>
@@ -202,25 +202,25 @@ export default function SignalDetails() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div className="bg-green-500/10 rounded-lg p-4">
                 <label className="text-sm text-muted-foreground">الربح الأقصى</label>
-                <p className="text-2xl font-bold text-green-500 mt-2 font-mono">
+                <p className="metric-value text-green-500 mt-2 font-mono">
                   {formatCurrency(signal.maxProfit)}
                 </p>
               </div>
               <div className="bg-red-500/10 rounded-lg p-4">
                 <label className="text-sm text-muted-foreground">الخسارة القصوى</label>
-                <p className="text-2xl font-bold text-red-500 mt-2 font-mono">
+                <p className="metric-value text-red-500 mt-2 font-mono">
                   {formatCurrency(Math.abs(signal.maxLoss))}
                 </p>
               </div>
               <div className="bg-blue-500/10 rounded-lg p-4">
                 <label className="text-sm text-muted-foreground">نسبة المخاطرة/العائد</label>
-                <p className="text-2xl font-bold text-blue-500 mt-2">
+                <p className="metric-value text-blue-500 mt-2">
                   1:{riskRewardRatio}
                 </p>
               </div>
               <div className="bg-yellow-500/10 rounded-lg p-4">
                 <label className="text-sm text-muted-foreground">Delta</label>
-                <p className="text-2xl font-bold text-yellow-500 mt-2">
+                <p className="metric-value text-yellow-500 mt-2">
                   {(signal.delta / 100).toFixed(2)}
                 </p>
               </div>
