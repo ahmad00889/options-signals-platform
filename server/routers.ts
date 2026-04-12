@@ -1,10 +1,10 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
+import { getUserSignals, getSignalById, createSignal, getUserTrades, closeTrade, getOrCreatePortfolioStats, calculatePortfolioStats } from "./db";
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,12 +17,42 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // Trading Signals Router
+  signals: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      return getUserSignals(ctx.user.id, "active");
+    }),
+    
+    getById: protectedProcedure.input((input: any) => input).query(async ({ input }) => {
+      return getSignalById(input.id);
+    }),
+
+    create: protectedProcedure.input((input: any) => input).mutation(async ({ input, ctx }) => {
+      return createSignal({ ...input, userId: ctx.user.id });
+    }),
+  }),
+
+  // Trades Router
+  trades: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      return getUserTrades(ctx.user.id);
+    }),
+
+    close: protectedProcedure.input((input: any) => input).mutation(async ({ input, ctx }) => {
+      return closeTrade(input.tradeId, input.exitPrice, input.profitLoss, input.profitLossPercentage);
+    }),
+  }),
+
+  // Portfolio Router
+  portfolio: router({
+    stats: protectedProcedure.query(async ({ ctx }) => {
+      return getOrCreatePortfolioStats(ctx.user.id);
+    }),
+
+    calculateStats: protectedProcedure.query(async ({ ctx }) => {
+      return calculatePortfolioStats(ctx.user.id);
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

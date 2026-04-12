@@ -5,13 +5,23 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Dashboard from "./pages/Dashboard";
+import SignalDetails from "./pages/SignalDetails";
+import GoalTracker from "./pages/GoalTracker";
+import RiskCalculator from "./pages/RiskCalculator";
+import TradeHistory from "./pages/TradeHistory";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
+      <Route path="/" component={Home} />
+      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/signals/:id" component={SignalDetails} />
+      <Route path="/goal-tracker" component={GoalTracker} />
+      <Route path="/risk-calculator" component={RiskCalculator} />
+      <Route path="/trades" component={TradeHistory} />
+      <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
@@ -27,7 +37,7 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider
-        defaultTheme="light"
+        defaultTheme="dark"
         // switchable
       >
         <TooltipProvider>

@@ -76,6 +76,11 @@
   --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
   --sidebar-border: oklch(0.92 0.004 286.32);
   --sidebar-ring: oklch(0.623 0.214 259.815);
+  /* Trading Colors */
+  --success: oklch(0.6 0.2 142); /* Green for profits */
+  --danger: oklch(0.6 0.2 0); /* Red for losses */
+  --warning: oklch(0.75 0.2 60); /* Gold for alerts */
+  --info: oklch(0.6 0.2 260); /* Blue for information */
 }
 
 .dark {
@@ -111,6 +116,11 @@
   --sidebar-accent-foreground:  oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.488 0.243 264.376);
+  /* Trading Colors - Dark Theme */
+  --success: oklch(0.6 0.2 142); /* Green for profits */
+  --danger: oklch(0.6 0.2 0); /* Red for losses */
+  --warning: oklch(0.75 0.2 60); /* Gold for alerts */
+  --info: oklch(0.6 0.2 260); /* Blue for information */
 }
 
 @layer base {
@@ -173,5 +183,84 @@
       padding-right: 2rem;
       max-width: 1280px; /* Standard content width */
     }
+  }
+}
+
+/* Trading-specific utilities and components */
+@layer utilities {
+  .text-profit {
+    @apply text-green-500;
+  }
+
+  .text-loss {
+    @apply text-red-500;
+  }
+
+  .text-neutral {
+    @apply text-muted-foreground;
+  }
+
+  .bg-profit {
+    @apply bg-green-500/10;
+  }
+
+  .bg-loss {
+    @apply bg-red-500/10;
+  }
+
+  .border-profit {
+    @apply border-green-500;
+  }
+
+  .border-loss {
+    @apply border-red-500;
+  }
+
+  .trading-card {
+    @apply bg-card text-card-foreground rounded-lg border border-border p-6 shadow-lg;
+  }
+
+  .signal-badge {
+    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium;
+  }
+
+  .signal-badge-active {
+    @apply signal-badge bg-green-500/20 text-green-400;
+  }
+
+  .signal-badge-completed {
+    @apply signal-badge bg-blue-500/20 text-blue-400;
+  }
+
+  .signal-badge-cancelled {
+    @apply signal-badge bg-red-500/20 text-red-400;
+  }
+
+  .strategy-tag {
+    @apply inline-block px-2 py-1 rounded text-xs font-mono bg-popover text-popover-foreground;
+  }
+
+  .metric-value {
+    @apply text-2xl font-bold;
+  }
+
+  .metric-label {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .dashboard-grid {
+    @apply grid gap-6;
+  }
+
+  .dashboard-grid-2 {
+    @apply dashboard-grid grid-cols-1 md:grid-cols-2;
+  }
+
+  .dashboard-grid-3 {
+    @apply dashboard-grid grid-cols-1 md:grid-cols-3;
+  }
+
+  .dashboard-grid-4 {
+    @apply dashboard-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4;
   }
 }

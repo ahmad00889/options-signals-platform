@@ -25,4 +25,81 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Trading Signals Table - stores AI-generated options trading recommendations
+ */
+export const signals = mysqlTable("signals", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id),
+  symbol: varchar("symbol", { length: 20 }).notNull(), // SPY, QQQ, AAPL, MSFT, SPX, etc.
+  strategyType: mysqlEnum("strategyType", ["bull_put_spread", "bear_call_spread", "iron_condor", "naked_put", "covered_call"]).notNull(),
+  entryPrice: int("entryPrice").notNull(), // stored as cents (e.g., 45000 = $450.00)
+  exitPrice: int("exitPrice").notNull(), // target exit price in cents
+  stopLoss: int("stopLoss").notNull(), // stop loss in cents
+  strikePrice: int("strikePrice").notNull(), // strike price in cents
+  contractType: mysqlEnum("contractType", ["call", "put"]).notNull(),
+  expirationDate: timestamp("expirationDate").notNull(), // options expiration date
+  entryDate: timestamp("entryDate").notNull(), // when to enter the trade
+  premiumReceived: int("premiumReceived").notNull(), // premium in cents
+  maxProfit: int("maxProfit").notNull(), // max profit in cents
+  maxLoss: int("maxLoss").notNull(), // max loss in cents
+  successProbability: int("successProbability").notNull(), // 85 = 85%
+  delta: int("delta").notNull(), // delta * 100 (e.g., 15 = 0.15)
+  ivRank: int("ivRank").notNull(), // IV Rank 0-100
+  supportLevel: int("supportLevel"), // support level in cents
+  resistanceLevel: int("resistanceLevel"), // resistance level in cents
+  status: mysqlEnum("status", ["active", "completed", "cancelled"]).default("active").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Signal = typeof signals.$inferSelect;
+export type InsertSignal = typeof signals.$inferInsert;
+
+/**
+ * Trades Table - tracks actual executed trades and their results
+ */
+export const trades = mysqlTable("trades", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id),
+  signalId: int("signalId").references(() => signals.id),
+  symbol: varchar("symbol", { length: 20 }).notNull(),
+  strategyType: varchar("strategyType", { length: 50 }).notNull(),
+  entryDate: timestamp("entryDate").notNull(),
+  exitDate: timestamp("exitDate"),
+  entryPrice: int("entryPrice").notNull(), // in cents
+  exitPrice: int("exitPrice"), // in cents
+  profitLoss: int("profitLoss"), // in cents (positive for profit, negative for loss)
+  profitLossPercentage: int("profitLossPercentage"), // percentage * 100
+  status: mysqlEnum("status", ["open", "closed", "cancelled"]).default("open").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Trade = typeof trades.$inferSelect;
+export type InsertTrade = typeof trades.$inferInsert;
+
+/**
+ * Portfolio Statistics Table - tracks user's trading performance metrics
+ */
+export const portfolioStats = mysqlTable("portfolioStats", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique().references(() => users.id),
+  totalCapital: int("totalCapital").notNull(), // in cents
+  currentBalance: int("currentBalance").notNull(), // in cents
+  totalProfitLoss: int("totalProfitLoss").notNull(), // in cents
+  winCount: int("winCount").default(0).notNull(),
+  lossCount: int("lossCount").default(0).notNull(),
+  winRate: int("winRate").default(0).notNull(), // percentage * 100 (e.g., 85 = 85%)
+  averageWin: int("averageWin").default(0).notNull(), // in cents
+  averageLoss: int("averageLoss").default(0).notNull(), // in cents
+  monthlyTarget: int("monthlyTarget").notNull(), // monthly income target in cents
+  yearlyTarget: int("yearlyTarget").notNull(), // yearly income target in cents (100000 * 100)
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PortfolioStats = typeof portfolioStats.$inferSelect;
+export type InsertPortfolioStats = typeof portfolioStats.$inferInsert;
