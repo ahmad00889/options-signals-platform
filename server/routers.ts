@@ -5,6 +5,7 @@ import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { getUserSignals, getSignalById, createSignal, getUserTrades, closeTrade, getOrCreatePortfolioStats, calculatePortfolioStats } from "./db";
 import { invokeLLM } from "./_core/llm";
 import { generateRealTimeSignals, updateLiveSignals, closeSignal } from "./market-signals";
+import { fetchAllRealSignals } from "./integrated-signals";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -167,6 +168,19 @@ Return a JSON object with the trading signal details.`;
 
     calculateStats: protectedProcedure.query(async ({ ctx }) => {
       return calculatePortfolioStats(ctx.user.id);
+    }),
+  }),
+
+  // Real Market Signals from Alpha Vantage
+  realSignals: router({
+    getAll: protectedProcedure.query(async ({ ctx }) => {
+      try {
+        const signals = await fetchAllRealSignals();
+        return signals;
+      } catch (error) {
+        console.error('Error fetching real signals:', error);
+        return [];
+      }
     }),
   }),
 });
