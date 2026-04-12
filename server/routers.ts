@@ -3,6 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { getUserSignals, getSignalById, createSignal, getUserTrades, closeTrade, getOrCreatePortfolioStats, calculatePortfolioStats } from "./db";
+import { invokeLLM } from "./_core/llm";
 
 export const appRouter = router({
   system: systemRouter,
@@ -30,6 +31,102 @@ export const appRouter = router({
     create: protectedProcedure.input((input: any) => input).mutation(async ({ input, ctx }) => {
       return createSignal({ ...input, userId: ctx.user.id });
     }),
+
+    // AI-powered signal generation with 85% success rate criteria
+    generateAiSignal: protectedProcedure
+      .input((input: any) => input)
+      .mutation(async ({ input, ctx }) => {
+        try {
+          const prompt = `You are an expert options trading AI analyst. Generate a high-probability options trading signal with 85%+ success rate.
+
+Criteria for 85%+ success rate:
+- Delta < 0.15 (15% probability of expiring in-the-money)
+- IV Rank > 50% (high implied volatility)
+- Support/Resistance levels clearly defined
+- Risk/Reward ratio > 1:2
+- Time to expiration: 7-21 days
+
+Input parameters:
+- Symbol: ${input.symbol || "SPY"}
+- Strategy: ${input.strategy || "bull_put_spread"}
+- Current price: ${input.currentPrice || "$500"}
+- Market outlook: ${input.outlook || "neutral to bullish"}
+
+Return a JSON object with the trading signal details.`;
+
+          const response = await invokeLLM({
+            messages: [
+              {
+                role: "system",
+                content: "You are an expert options trading AI that generates high-probability trading signals with 85%+ success rate. Always return valid JSON.",
+              },
+              {
+                role: "user",
+                content: prompt,
+              },
+            ],
+          });
+
+          // Parse the AI response
+          const content = response.choices[0]?.message?.content;
+          if (!content) {
+            throw new Error("No response from AI");
+          }
+
+          const aiSignal = typeof content === "string" ? JSON.parse(content) : content;
+
+          // Validate success probability meets 85% threshold
+          if (aiSignal.successProbability < 85) {
+            throw new Error(
+              `Signal success probability (${aiSignal.successProbability}%) does not meet 85% threshold`
+            );
+          }
+
+          // Validate delta < 0.15
+          if (aiSignal.delta > 15) {
+            throw new Error(
+              `Signal delta (${aiSignal.delta}%) exceeds 15% threshold for 85% success rate`
+            );
+          }
+
+          // Create the signal in database
+          const signal = await createSignal({
+            userId: ctx.user.id,
+            symbol: aiSignal.symbol,
+            strategyType: aiSignal.strategyType,
+            strikePrice: Math.round(aiSignal.strikePrice * 100),
+            contractType: aiSignal.contractType,
+            expirationDate: new Date(
+              Date.now() + aiSignal.expirationDays * 24 * 60 * 60 * 1000
+            ),
+            entryDate: new Date(),
+            entryPrice: Math.round(aiSignal.entryPrice * 100),
+            exitPrice: Math.round(aiSignal.exitPrice * 100),
+            stopLoss: Math.round(aiSignal.stopLoss * 100),
+            premiumReceived: Math.round(aiSignal.premiumReceived * 100),
+            maxProfit: Math.round(aiSignal.maxProfit * 100),
+            maxLoss: Math.round(aiSignal.maxLoss * 100),
+            successProbability: aiSignal.successProbability,
+            delta: aiSignal.delta,
+            ivRank: aiSignal.ivRank,
+            supportLevel: Math.round(aiSignal.supportLevel * 100),
+            resistanceLevel: Math.round(aiSignal.resistanceLevel * 100),
+            notes: aiSignal.reasoning,
+            status: "active",
+          });
+
+          return {
+            success: true,
+            signal,
+            aiAnalysis: aiSignal,
+          };
+        } catch (error) {
+          console.error("AI Signal Generation Error:", error);
+          throw new Error(
+            `Failed to generate AI signal: ${error instanceof Error ? error.message : "Unknown error"}`
+          );
+        }
+      }),
   }),
 
   // Trades Router
