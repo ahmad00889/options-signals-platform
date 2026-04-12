@@ -21,14 +21,24 @@ export default function Home() {
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               احقق دخلاً سنوياً قدره 100,000 دولار من خلال توصيات تداول ذكية بنسبة نجاح 85% أو أعلى
             </p>
-            <Button
-              onClick={() => navigate("/dashboard")}
-              className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg gap-2"
-            >
-              <TrendingUp className="w-5 h-5" />
-              انتقل إلى لوحة التحكم
-              <ArrowRight className="w-5 h-5" />
-            </Button>
+            <div className="flex gap-4 justify-center flex-wrap">
+              <Button
+                onClick={() => navigate("/dashboard")}
+                className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg gap-2"
+              >
+                <TrendingUp className="w-5 h-5" />
+                لوحة التحكم
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+              <Button
+                onClick={() => navigate("/daily-signals")}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg gap-2"
+              >
+                <TrendingUp className="w-5 h-5" />
+                التوصيات اليومية
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+            </div>
           </div>
         </div>
 

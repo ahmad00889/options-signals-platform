@@ -11,6 +11,7 @@ import GoalTracker from "./pages/GoalTracker";
 import RiskCalculator from "./pages/RiskCalculator";
 import TradeHistory from "./pages/TradeHistory";
 import SignalsFiltered from "./pages/SignalsFiltered";
+import DailySignals from "./pages/DailySignals";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/goal-tracker" component={GoalTracker} />
       <Route path="/risk-calculator" component={RiskCalculator} />
       <Route path="/trades" component={TradeHistory} />
+      <Route path="/daily-signals" component={DailySignals} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
