@@ -5,6 +5,41 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Download } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
+import { toast } from "sonner";
+
+const exportToCSV = (trades: any[]) => {
+  if (trades.length === 0) {
+    toast.error("لا توجد صفقات للتصدير");
+    return;
+  }
+
+  const headers = ["الرمز", "الاستراتيجية", "سعر الدخول", "سعر الخروج", "الربح/الخسارة", "النسبة", "التاريخ"];
+  const rows = trades.map((trade) => [
+    trade.symbol,
+    trade.strategyType,
+    `$${(trade.entryPrice / 100).toFixed(2)}`,
+    `$${(trade.exitPrice / 100).toFixed(2)}`,
+    `$${(trade.profitLoss / 100).toFixed(2)}`,
+    `${(trade.profitLossPercentage / 100).toFixed(2)}%`,
+                    trade.exitDate ? new Date(trade.exitDate).toLocaleDateString("ar-SA") : "-",
+  ]);
+
+  const csv = [
+    headers.join(","),
+    ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
+  ].join("\n");
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.setAttribute("href", url);
+  link.setAttribute("download", `trade-history-${new Date().toISOString().split("T")[0]}.csv`);
+  link.style.visibility = "hidden";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  toast.success("تم تصدير الصفقات بنجاح");
+};
 
 export default function TradeHistory() {
   const { user } = useAuth();
@@ -27,24 +62,10 @@ export default function TradeHistory() {
     );
   }
 
-  const formatCurrency = (cents: number) => {
-    return `$${(cents / 100).toFixed(2)}`;
-  };
-
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString("ar-SA", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
   const closedTrades = trades?.filter((t) => t.status === "closed") || [];
-  const openTrades = trades?.filter((t) => t.status === "open") || [];
-
-  const totalProfit = closedTrades.reduce((sum, t) => sum + (t.profitLoss || 0), 0);
-  const winCount = closedTrades.filter((t) => t.profitLoss! > 0).length;
-  const lossCount = closedTrades.filter((t) => t.profitLoss! < 0).length;
+  const totalProfitLoss = closedTrades.reduce((sum, t) => sum + (t.profitLoss ?? 0), 0);
+  const winCount = closedTrades.filter((t) => (t.profitLoss ?? 0) > 0).length;
+  const winRate = closedTrades.length > 0 ? (winCount / closedTrades.length) * 100 : 0;
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
@@ -52,11 +73,7 @@ export default function TradeHistory() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button
-              onClick={() => navigate("/dashboard")}
-              variant="ghost"
-              size="icon"
-            >
+            <Button onClick={() => navigate("/dashboard")} variant="ghost" size="icon">
               <ArrowLeft className="w-4 h-4" />
             </Button>
             <div>
@@ -64,214 +81,106 @@ export default function TradeHistory() {
               <p className="text-muted-foreground">جميع صفقاتك المنفذة</p>
             </div>
           </div>
-          <Button variant="outline" className="gap-2">
+          <Button onClick={() => exportToCSV(closedTrades)} variant="outline" className="gap-2">
             <Download className="w-4 h-4" />
-            تصدير
+            تصدير CSV
           </Button>
         </div>
 
         {/* Summary Stats */}
-        <div className="dashboard-grid-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card className="trading-card">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                إجمالي الصفقات
-              </CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">إجمالي الصفقات</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="metric-value">{closedTrades.length}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {openTrades.length} مفتوحة
-              </p>
+              <div className="text-2xl font-bold text-foreground">{closedTrades.length}</div>
             </CardContent>
           </Card>
 
           <Card className="trading-card">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                الأرباح
-              </CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">الأرباح/الخسائر</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="metric-value text-green-500">
-                {formatCurrency(totalProfit)}
+              <div className={`text-2xl font-bold ${totalProfitLoss > 0 ? "text-green-500" : "text-red-500"}`}>
+                ${(totalProfitLoss / 100).toFixed(2)}
               </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {winCount} صفقة رابحة
-              </p>
             </CardContent>
           </Card>
 
           <Card className="trading-card">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                نسبة النجاح
-              </CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">نسبة النجاح</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="metric-value text-yellow-500">
-                {closedTrades.length > 0
-                  ? Math.round((winCount / closedTrades.length) * 100)
-                  : 0}
-                %
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {lossCount} صفقة خاسرة
-              </p>
+              <div className="text-2xl font-bold text-yellow-500">{winRate.toFixed(2)}%</div>
             </CardContent>
           </Card>
 
           <Card className="trading-card">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                متوسط الربح
-              </CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">الصفقات الرابحة</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="metric-value text-blue-500">
-                {winCount > 0
-                  ? formatCurrency(
-                      closedTrades
-                        .filter((t) => t.profitLoss! > 0)
-                        .reduce((sum, t) => sum + (t.profitLoss || 0), 0) / winCount
-                    )
-                  : "$0.00"}
+              <div className="text-2xl font-bold text-green-500">
+                {winCount}/{closedTrades.length}
               </div>
-              <p className="text-xs text-muted-foreground mt-1">لكل صفقة رابحة</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Open Trades */}
-        {openTrades.length > 0 && (
-          <Card className="trading-card">
-            <CardHeader>
-              <CardTitle>الصفقات المفتوحة</CardTitle>
-              <CardDescription>{openTrades.length} صفقة نشطة</CardDescription>
-            </CardHeader>
-            <CardContent>
+        {/* Trades Table */}
+        <Card className="trading-card">
+          <CardHeader>
+            <CardTitle>تفاصيل الصفقات</CardTitle>
+            <CardDescription>سجل شامل لجميع صفقاتك المكتملة</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">جاري التحميل...</p>
+              </div>
+            ) : closedTrades.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border">
-                      <th className="text-left py-3 px-4 font-medium text-muted-foreground">
-                        الرمز
-                      </th>
-                      <th className="text-left py-3 px-4 font-medium text-muted-foreground">
-                        الاستراتيجية
-                      </th>
-                      <th className="text-right py-3 px-4 font-medium text-muted-foreground">
-                        سعر الدخول
-                      </th>
-                      <th className="text-right py-3 px-4 font-medium text-muted-foreground">
-                        تاريخ الدخول
-                      </th>
-                      <th className="text-left py-3 px-4 font-medium text-muted-foreground">
-                        الحالة
-                      </th>
+                      <th className="text-right py-3 px-4 font-semibold text-foreground">الرمز</th>
+                      <th className="text-right py-3 px-4 font-semibold text-foreground">الاستراتيجية</th>
+                      <th className="text-right py-3 px-4 font-semibold text-foreground">سعر الدخول</th>
+                      <th className="text-right py-3 px-4 font-semibold text-foreground">سعر الخروج</th>
+                      <th className="text-right py-3 px-4 font-semibold text-foreground">الربح/الخسارة</th>
+                      <th className="text-right py-3 px-4 font-semibold text-foreground">النسبة</th>
+                      <th className="text-right py-3 px-4 font-semibold text-foreground">التاريخ</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {openTrades.map((trade) => (
-                      <tr key={trade.id} className="border-b border-border hover:bg-popover/50">
-                        <td className="py-3 px-4 font-bold text-foreground">
-                          {trade.symbol}
+                    {closedTrades.map((trade) => (
+                      <tr key={trade.id} className="border-b border-border hover:bg-popover/50 transition-colors">
+                        <td className="py-3 px-4 font-mono text-foreground">{trade.symbol}</td>
+                        <td className="py-3 px-4">
+                          <span className="strategy-tag">{trade.strategyType.replace(/_/g, " ")}</span>
+                        </td>
+                        <td className="py-3 px-4 font-mono text-foreground">${(trade.entryPrice / 100).toFixed(2)}</td>
+                        <td className="py-3 px-4 font-mono text-foreground">${((trade.exitPrice ?? 0) / 100).toFixed(2)}</td>
+                        <td className={`py-3 px-4 font-bold ${(trade.profitLoss ?? 0) > 0 ? "text-green-500" : "text-red-500"}`}>
+                          ${((trade.profitLoss ?? 0) / 100).toFixed(2)}
+                        </td>
+                        <td className={`py-3 px-4 font-bold ${(trade.profitLossPercentage ?? 0) > 0 ? "text-green-500" : "text-red-500"}`}>
+                          {((trade.profitLossPercentage ?? 0) / 100).toFixed(2)}%
                         </td>
                         <td className="py-3 px-4 text-muted-foreground">
-                          {trade.strategyType}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono text-foreground">
-                          {formatCurrency(trade.entryPrice)}
-                        </td>
-                        <td className="py-3 px-4 text-right text-muted-foreground">
-                          {formatDate(trade.entryDate)}
-                        </td>
-                        <td className="py-3 px-4">
-                          <Badge variant="outline" className="signal-badge-active">
-                            مفتوحة
-                          </Badge>
+                          {trade.exitDate ? new Date(trade.exitDate).toLocaleDateString("ar-SA") : "-"}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Closed Trades */}
-        <Card className="trading-card">
-          <CardHeader>
-            <CardTitle>الصفقات المغلقة</CardTitle>
-            <CardDescription>{closedTrades.length} صفقة مكتملة</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {closedTrades.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left py-3 px-4 font-medium text-muted-foreground">
-                        الرمز
-                      </th>
-                      <th className="text-left py-3 px-4 font-medium text-muted-foreground">
-                        الاستراتيجية
-                      </th>
-                      <th className="text-right py-3 px-4 font-medium text-muted-foreground">
-                        الدخول
-                      </th>
-                      <th className="text-right py-3 px-4 font-medium text-muted-foreground">
-                        الخروج
-                      </th>
-                      <th className="text-right py-3 px-4 font-medium text-muted-foreground">
-                        الربح/الخسارة
-                      </th>
-                      <th className="text-right py-3 px-4 font-medium text-muted-foreground">
-                        النسبة
-                      </th>
-                      <th className="text-left py-3 px-4 font-medium text-muted-foreground">
-                        التاريخ
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {closedTrades.map((trade) => {
-                      const profitClass = trade.profitLoss! > 0 ? "text-green-500" : "text-red-500";
-                      return (
-                        <tr key={trade.id} className="border-b border-border hover:bg-popover/50">
-                          <td className="py-3 px-4 font-bold text-foreground">
-                            {trade.symbol}
-                          </td>
-                          <td className="py-3 px-4 text-muted-foreground text-xs">
-                            {trade.strategyType}
-                          </td>
-                          <td className="py-3 px-4 text-right font-mono text-foreground">
-                            {formatCurrency(trade.entryPrice)}
-                          </td>
-                          <td className="py-3 px-4 text-right font-mono text-foreground">
-                            {trade.exitPrice ? formatCurrency(trade.exitPrice) : "-"}
-                          </td>
-                          <td className={`py-3 px-4 text-right font-bold font-mono ${profitClass}`}>
-                            {formatCurrency(trade.profitLoss || 0)}
-                          </td>
-                          <td className={`py-3 px-4 text-right font-bold ${profitClass}`}>
-                            {trade.profitLossPercentage
-                              ? `${(trade.profitLossPercentage / 100).toFixed(2)}%`
-                              : "-"}
-                          </td>
-                          <td className="py-3 px-4 text-muted-foreground">
-                            {trade.exitDate ? formatDate(trade.exitDate) : "-"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
             ) : (
               <div className="text-center py-8">
-                <p className="text-muted-foreground">لا توجد صفقات مغلقة حتى الآن</p>
+                <p className="text-muted-foreground">لا توجد صفقات مكتملة حتى الآن</p>
               </div>
             )}
           </CardContent>

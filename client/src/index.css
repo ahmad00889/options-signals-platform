@@ -220,20 +220,16 @@
     @apply bg-card text-card-foreground rounded-lg border border-border p-6 shadow-lg;
   }
 
-  .signal-badge {
-    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium;
-  }
-
   .signal-badge-active {
-    @apply signal-badge bg-green-500/20 text-green-400;
+    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-green-500/20 text-green-400;
   }
 
   .signal-badge-completed {
-    @apply signal-badge bg-blue-500/20 text-blue-400;
+    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-blue-500/20 text-blue-400;
   }
 
   .signal-badge-cancelled {
-    @apply signal-badge bg-red-500/20 text-red-400;
+    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-red-500/20 text-red-400;
   }
 
   .strategy-tag {
@@ -248,19 +244,15 @@
     @apply text-sm text-muted-foreground;
   }
 
-  .dashboard-grid {
-    @apply grid gap-6;
-  }
-
   .dashboard-grid-2 {
-    @apply dashboard-grid grid-cols-1 md:grid-cols-2;
+    @apply grid gap-6 grid-cols-1 md:grid-cols-2;
   }
 
   .dashboard-grid-3 {
-    @apply dashboard-grid grid-cols-1 md:grid-cols-3;
+    @apply grid gap-6 grid-cols-1 md:grid-cols-3;
   }
 
   .dashboard-grid-4 {
-    @apply dashboard-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4;
+    @apply grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4;
   }
 }
