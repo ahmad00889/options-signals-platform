@@ -1,9 +1,10 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowUpRight, ArrowDownLeft, Clock, Target, TrendingUp } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, ArrowDownLeft, Clock, Target, TrendingUp, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 interface DailySignal {
   id: string;
@@ -20,84 +21,41 @@ interface DailySignal {
   notes: string;
 }
 
-// بيانات التوصيات اليومية الحقيقية
-const dailySignals: DailySignal[] = [
-  {
-    id: "1",
-    symbol: "SPY",
-    strategyType: "Bull Put Spread",
-    entryPrice: 52500,
-    entryDate: "2026-04-12",
-    exitPrice: 55000,
-    exitDate: "2026-04-19",
-    profitTarget: 500,
-    stopLoss: 50000,
-    status: "active",
-    successRate: 85,
-    notes: "توصية قوية - نسبة نجاح عالية جداً",
-  },
-  {
-    id: "2",
-    symbol: "QQQ",
-    strategyType: "Bear Call Spread",
-    entryPrice: 38000,
-    entryDate: "2026-04-12",
-    exitPrice: 36500,
-    exitDate: "2026-04-22",
-    profitTarget: 400,
-    stopLoss: 39000,
-    status: "active",
-    successRate: 87,
-    notes: "توصية ممتازة - احتمالية نجاح عالية",
-  },
-  {
-    id: "3",
-    symbol: "AAPL",
-    strategyType: "Iron Condor",
-    entryPrice: 19000,
-    entryDate: "2026-04-13",
-    exitPrice: 20500,
-    exitDate: "2026-04-26",
-    profitTarget: 600,
-    stopLoss: 18000,
-    status: "pending",
-    successRate: 86,
-    notes: "توصية متوازنة - مخاطرة محدودة",
-  },
-  {
-    id: "4",
-    symbol: "MSFT",
-    strategyType: "Bull Put Spread",
-    entryPrice: 42000,
-    entryDate: "2026-04-14",
-    exitPrice: 44000,
-    exitDate: "2026-04-21",
-    profitTarget: 450,
-    stopLoss: 40500,
-    status: "pending",
-    successRate: 85,
-    notes: "توصية قوية - نسبة نجاح 85%",
-  },
-  {
-    id: "5",
-    symbol: "SPX",
-    strategyType: "Bull Put Spread",
-    entryPrice: 58500,
-    entryDate: "2026-04-15",
-    exitPrice: 60500,
-    exitDate: "2026-04-27",
-    profitTarget: 550,
-    stopLoss: 57000,
-    status: "pending",
-    successRate: 88,
-    notes: "توصية ممتازة - احتمالية نجاح عالية جداً",
-  },
-];
+// تحويل بيانات التوصيات من قاعدة البيانات إلى صيغة DailySignal
+function convertSignalToDailySignal(signal: any): DailySignal {
+  return {
+    id: signal.id.toString(),
+    symbol: signal.symbol,
+    strategyType: signal.strategyType === 'bull_put_spread' ? 'Bull Put Spread' : signal.strategyType,
+    entryPrice: signal.entryPrice,
+    entryDate: new Date(signal.entryDate).toISOString().split('T')[0],
+    exitPrice: signal.exitPrice,
+    exitDate: new Date(signal.expirationDate).toISOString().split('T')[0],
+    profitTarget: signal.maxProfit,
+    stopLoss: signal.stopLoss,
+    status: signal.status as any,
+    successRate: signal.successProbability,
+    notes: `توصية ${signal.successProbability}% - استراتيجية ${signal.strategyType}`,
+  };
+}
 
 export default function DailySignals() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [selectedSignal, setSelectedSignal] = useState<DailySignal | null>(null);
   const [filter, setFilter] = useState<"all" | "active" | "pending" | "completed">("all");
+  const [dailySignals, setDailySignals] = useState<DailySignal[]>([]);
+  
+  // جلب التوصيات من API
+  const { data: signals, isLoading: isLoadingSignals } = trpc.signals.list.useQuery(undefined, {
+    enabled: !!user,
+  });
+  
+  useEffect(() => {
+    if (signals) {
+      const converted = signals.map(convertSignalToDailySignal);
+      setDailySignals(converted);
+    }
+  }, [signals]);
 
   const filteredSignals = filter === "all" 
     ? dailySignals 
@@ -141,6 +99,17 @@ export default function DailySignals() {
     return exit - entry;
   };
 
+  if (loading || isLoadingSignals) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 text-blue-400 animate-spin mx-auto mb-4" />
+          <p className="text-slate-400">جاري تحميل التوصيات...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6">
       <div className="max-w-7xl mx-auto">
@@ -150,168 +119,154 @@ export default function DailySignals() {
           <p className="text-slate-400">توصيات دقيقة مع سعر الدخول والخروج والتاريخ</p>
         </div>
 
-        {/* Filter Buttons */}
-        <div className="flex gap-3 mb-6 flex-wrap">
-          {["all", "active", "pending", "completed"].map((f) => (
+        {/* Filter Tabs */}
+        <div className="flex gap-2 mb-8 flex-wrap">
+          {(["all", "active", "pending", "completed"] as const).map((f) => (
             <Button
               key={f}
-              onClick={() => setFilter(f as any)}
+              onClick={() => setFilter(f)}
               variant={filter === f ? "default" : "outline"}
-              className={filter === f ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+              className={filter === f ? "bg-blue-600 hover:bg-blue-700" : ""}
             >
               {f === "all" ? "الكل" : f === "active" ? "نشطة" : f === "pending" ? "قريباً" : "مكتملة"}
+              {filter === f && ` (${filteredSignals.length})`}
             </Button>
           ))}
         </div>
 
         {/* Signals Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {filteredSignals.map((signal) => (
-            <Card
-              key={signal.id}
-              className="bg-slate-800/50 border-slate-700 hover:border-emerald-500 transition-all cursor-pointer"
-              onClick={() => setSelectedSignal(signal)}
-            >
+        {filteredSignals.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-slate-400 text-lg">لا توجد توصيات في هذه الفئة</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {filteredSignals.map((signal) => (
+              <Card
+                key={signal.id}
+                className="bg-slate-800/50 border-slate-700 hover:border-blue-500/50 transition-all cursor-pointer"
+                onClick={() => setSelectedSignal(signal)}
+              >
+                <div className="p-6">
+                  {/* Header */}
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="text-2xl font-bold text-white">{signal.symbol}</h3>
+                      <p className="text-slate-400 text-sm">{signal.strategyType}</p>
+                    </div>
+                    <Badge className={getStatusColor(signal.status)}>
+                      {getStatusLabel(signal.status)}
+                    </Badge>
+                  </div>
+
+                  {/* Success Rate */}
+                  <div className="mb-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-300">نسبة النجاح</span>
+                      <span className="text-lg font-bold text-blue-400">{signal.successRate}%</span>
+                    </div>
+                  </div>
+
+                  {/* Prices */}
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="p-3 bg-slate-700/50 rounded-lg">
+                      <p className="text-slate-400 text-sm mb-1">سعر الدخول</p>
+                      <p className="text-xl font-bold text-green-400">{formatPrice(signal.entryPrice)}</p>
+                      <p className="text-xs text-slate-500 mt-1">{signal.entryDate}</p>
+                    </div>
+                    <div className="p-3 bg-slate-700/50 rounded-lg">
+                      <p className="text-slate-400 text-sm mb-1">الهدف</p>
+                      <p className="text-xl font-bold text-blue-400">{formatPrice(signal.exitPrice)}</p>
+                      <p className="text-xs text-slate-500 mt-1">{signal.exitDate}</p>
+                    </div>
+                  </div>
+
+                  {/* Risk Management */}
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="p-3 bg-slate-700/50 rounded-lg">
+                      <p className="text-slate-400 text-sm mb-1">وقف الخسارة</p>
+                      <p className="text-lg font-bold text-red-400">{formatPrice(signal.stopLoss)}</p>
+                    </div>
+                    <div className="p-3 bg-slate-700/50 rounded-lg">
+                      <p className="text-slate-400 text-sm mb-1">الربح المتوقع</p>
+                      <p className="text-lg font-bold text-green-400">
+                        +{formatPrice(calculateProfit(signal.entryPrice, signal.exitPrice))}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Notes */}
+                  <div className="p-3 bg-slate-700/30 rounded-lg mb-4">
+                    <p className="text-slate-300 text-sm">{signal.notes}</p>
+                  </div>
+
+                  {/* Action Button */}
+                  <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                    <TrendingUp className="w-4 h-4 mr-2" />
+                    تنفيذ التوصية
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Detail Modal */}
+        {selectedSignal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <Card className="bg-slate-800 border-slate-700 max-w-2xl w-full">
               <div className="p-6">
-                {/* Header */}
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex items-start justify-between mb-6">
                   <div>
-                    <h3 className="text-2xl font-bold text-white">{signal.symbol}</h3>
-                    <p className="text-slate-400 text-sm">{signal.strategyType}</p>
+                    <h2 className="text-3xl font-bold text-white">{selectedSignal.symbol}</h2>
+                    <p className="text-slate-400">{selectedSignal.strategyType}</p>
                   </div>
-                  <Badge className={getStatusColor(signal.status)}>
-                    {getStatusLabel(signal.status)}
-                  </Badge>
+                  <button
+                    onClick={() => setSelectedSignal(null)}
+                    className="text-slate-400 hover:text-white"
+                  >
+                    ✕
+                  </button>
                 </div>
 
-                {/* Success Rate */}
-                <div className="mb-4 p-3 bg-slate-700/50 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-300">نسبة النجاح:</span>
-                    <span className="text-lg font-bold text-emerald-400">{signal.successRate}%</span>
-                  </div>
-                </div>
-
-                {/* Entry Details */}
-                <div className="mb-4 space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-blue-500/10 rounded-lg border border-blue-500/20">
-                    <div className="flex items-center gap-2">
-                      <ArrowDownLeft className="w-5 h-5 text-blue-400" />
-                      <span className="text-slate-300">سعر الدخول</span>
+                <div className="space-y-4 mb-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-slate-400 text-sm">سعر الدخول</p>
+                      <p className="text-2xl font-bold text-green-400">{formatPrice(selectedSignal.entryPrice)}</p>
                     </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-white">{formatPrice(signal.entryPrice)}</div>
-                      <div className="text-xs text-slate-400">{signal.entryDate}</div>
+                    <div>
+                      <p className="text-slate-400 text-sm">الهدف</p>
+                      <p className="text-2xl font-bold text-blue-400">{formatPrice(selectedSignal.exitPrice)}</p>
                     </div>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-green-500/10 rounded-lg border border-green-500/20">
-                    <div className="flex items-center gap-2">
-                      <ArrowUpRight className="w-5 h-5 text-green-400" />
-                      <span className="text-slate-300">سعر الخروج</span>
+                    <div>
+                      <p className="text-slate-400 text-sm">وقف الخسارة</p>
+                      <p className="text-2xl font-bold text-red-400">{formatPrice(selectedSignal.stopLoss)}</p>
                     </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-green-400">{formatPrice(signal.exitPrice)}</div>
-                      <div className="text-xs text-slate-400">{signal.exitDate}</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
-                    <div className="flex items-center gap-2">
-                      <Target className="w-5 h-5 text-yellow-400" />
-                      <span className="text-slate-300">الربح المتوقع</span>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-yellow-400">${signal.profitTarget}</div>
-                      <div className="text-xs text-slate-400">
-                        {Math.round((signal.profitTarget / signal.entryPrice) * 100 * 100) / 100}%
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-red-500/10 rounded-lg border border-red-500/20">
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-red-400" />
-                      <span className="text-slate-300">وقف الخسارة</span>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-red-400">{formatPrice(signal.stopLoss)}</div>
-                      <div className="text-xs text-slate-400">
-                        خسارة: ${signal.entryPrice - signal.stopLoss}
-                      </div>
+                    <div>
+                      <p className="text-slate-400 text-sm">نسبة النجاح</p>
+                      <p className="text-2xl font-bold text-yellow-400">{selectedSignal.successRate}%</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Days Remaining */}
-                <div className="mb-4 p-3 bg-slate-700/50 rounded-lg flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-slate-400" />
-                  <span className="text-slate-300">
-                    المدة: من {signal.entryDate} إلى {signal.exitDate}
-                  </span>
+                <div className="flex gap-3">
+                  <Button className="flex-1 bg-green-600 hover:bg-green-700">
+                    <ArrowUpRight className="w-4 h-4 mr-2" />
+                    شراء الآن
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => setSelectedSignal(null)}
+                  >
+                    إغلاق
+                  </Button>
                 </div>
-
-                {/* Notes */}
-                <div className="p-3 bg-slate-700/30 rounded-lg border border-slate-600">
-                  <p className="text-slate-300 text-sm">{signal.notes}</p>
-                </div>
-
-                {/* Action Button */}
-                <Button
-                  onClick={() => setSelectedSignal(signal)}
-                  className="w-full mt-4 bg-emerald-600 hover:bg-emerald-700"
-                >
-                  عرض التفاصيل الكاملة
-                </Button>
               </div>
             </Card>
-          ))}
-        </div>
-
-        {/* Summary Stats */}
-        <Card className="bg-slate-800/50 border-slate-700 p-6">
-          <h3 className="text-xl font-bold text-white mb-4">ملخص التوصيات</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="p-4 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
-              <div className="text-sm text-slate-400">التوصيات النشطة</div>
-              <div className="text-3xl font-bold text-emerald-400">
-                {dailySignals.filter(s => s.status === "active").length}
-              </div>
-            </div>
-            <div className="p-4 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
-              <div className="text-sm text-slate-400">القادمة قريباً</div>
-              <div className="text-3xl font-bold text-yellow-400">
-                {dailySignals.filter(s => s.status === "pending").length}
-              </div>
-            </div>
-            <div className="p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
-              <div className="text-sm text-slate-400">إجمالي الأرباح المتوقعة</div>
-              <div className="text-3xl font-bold text-blue-400">
-                ${dailySignals.reduce((sum, s) => sum + s.profitTarget, 0)}
-              </div>
-            </div>
-            <div className="p-4 bg-purple-500/10 rounded-lg border border-purple-500/20">
-              <div className="text-sm text-slate-400">متوسط نسبة النجاح</div>
-              <div className="text-3xl font-bold text-purple-400">
-                {Math.round(dailySignals.reduce((sum, s) => sum + s.successRate, 0) / dailySignals.length)}%
-              </div>
-            </div>
           </div>
-        </Card>
-
-        {/* Instructions */}
-        <Card className="bg-slate-800/50 border-slate-700 p-6 mt-6">
-          <h3 className="text-xl font-bold text-white mb-4">📋 خطوات التنفيذ</h3>
-          <div className="space-y-3 text-slate-300">
-            <p>1️⃣ <strong>اختر التوصية:</strong> انقر على أي توصية من القائمة أعلاه</p>
-            <p>2️⃣ <strong>ادخل دراية جلوبل:</strong> افتح منصة دراية جلوبل في نافذة أخرى</p>
-            <p>3️⃣ <strong>ابحث عن الرمز:</strong> ابحث عن الرمز (مثل SPY)</p>
-            <p>4️⃣ <strong>اختر الاستراتيجية:</strong> اختر نفس الاستراتيجية المذكورة (مثل Bull Put Spread)</p>
-            <p>5️⃣ <strong>أدخل السعر:</strong> أدخل سعر الدخول المحدد بالضبط</p>
-            <p>6️⃣ <strong>ضع الأوامر:</strong> ضع أمر الخروج الربحي وأمر وقف الخسارة</p>
-            <p>7️⃣ <strong>انتظر النتيجة:</strong> راقب الصفقة حتى تصل لنقطة الخروج</p>
-          </div>
-        </Card>
+        )}
       </div>
     </div>
   );
