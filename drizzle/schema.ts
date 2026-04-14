@@ -48,6 +48,17 @@ export const signals = mysqlTable("signals", {
   ivRank: int("ivRank").notNull(), // IV Rank 0-100
   supportLevel: int("supportLevel"), // support level in cents
   resistanceLevel: int("resistanceLevel"), // resistance level in cents
+  
+  // معايير النجاح والتحليل
+  successReason: text("successReason"), // سبب اختيار هذه التوصية
+  riskRewardRatio: int("riskRewardRatio"), // نسبة المخاطرة إلى الربح * 100
+  profitProbability: int("profitProbability"), // احتمالية الربح
+  timeDecayBenefit: int("timeDecayBenefit"), // فائدة تضاؤل الوقت (0-100)
+  volatilityScore: int("volatilityScore"), // درجة التقلب (0-100)
+  technicalScore: int("technicalScore"), // درجة التحليل الفني (0-100)
+  fundamentalScore: int("fundamentalScore"), // درجة التحليل الأساسي (0-100)
+  marketCondition: varchar("marketCondition", { length: 50 }), // حالة السوق (bullish, bearish, neutral)
+  
   status: mysqlEnum("status", ["active", "completed", "cancelled"]).default("active").notNull(),
   notes: text("notes"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

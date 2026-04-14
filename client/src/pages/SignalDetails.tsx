@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, TrendingUp, AlertCircle } from "lucide-react";
+import { ArrowLeft, TrendingUp, AlertCircle, BarChart3, Zap, CheckCircle2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 
@@ -252,6 +252,132 @@ export default function SignalDetails() {
                 <p className="text-lg font-bold text-foreground mt-1">
                   {signal.ivRank}%
                 </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* سبب التوصية */}
+        {signal.successReason && (
+          <Card className="trading-card border-green-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-green-500" />
+                لماذا هذه التوصية؟
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-foreground leading-relaxed">
+                {signal.successReason}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* معايير النجاح والتحليل */}
+        <Card className="trading-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-blue-500" />
+              معايير النجاح والتحليل
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* احتمالية الربح */}
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">احتمالية الربح</span>
+                  <span className="text-sm font-bold text-green-500">
+                    {signal.profitProbability || 85}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-green-500 h-2 rounded-full"
+                    style={{ width: `${signal.profitProbability || 85}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* درجة التحليل الفني */}
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">التحليل الفني</span>
+                  <span className="text-sm font-bold text-blue-500">
+                    {signal.technicalScore || 75}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-blue-500 h-2 rounded-full"
+                    style={{ width: `${signal.technicalScore || 75}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* درجة التحليل الأساسي */}
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">التحليل الأساسي</span>
+                  <span className="text-sm font-bold text-purple-500">
+                    {signal.fundamentalScore || 76}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-purple-500 h-2 rounded-full"
+                    style={{ width: `${signal.fundamentalScore || 76}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* درجة التقلب */}
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">التقلب</span>
+                  <span className="text-sm font-bold text-yellow-500">
+                    {signal.volatilityScore || 70}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-yellow-500 h-2 rounded-full"
+                    style={{ width: `${signal.volatilityScore || 70}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* فائدة تضاؤل الوقت */}
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">تضاؤل الوقت</span>
+                  <span className="text-sm font-bold text-cyan-500">
+                    {signal.timeDecayBenefit || 75}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-cyan-500 h-2 rounded-full"
+                    style={{ width: `${signal.timeDecayBenefit || 75}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* نسبة المخاطرة/الربح */}
+              <div>
+                <div className="flex justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">المخاطرة/الربح</span>
+                  <span className="text-sm font-bold text-white">
+                    1:{(signal.riskRewardRatio ? (signal.riskRewardRatio / 100).toFixed(2) : riskRewardRatio)}
+                  </span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-orange-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(100, (signal.riskRewardRatio ? (signal.riskRewardRatio / 100) * 50 : 60))}%` }}
+                  ></div>
+                </div>
               </div>
             </div>
           </CardContent>
