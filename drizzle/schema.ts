@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, json, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -58,6 +58,17 @@ export const signals = mysqlTable("signals", {
   technicalScore: int("technicalScore"), // درجة التحليل الفني (0-100)
   fundamentalScore: int("fundamentalScore"), // درجة التحليل الأساسي (0-100)
   marketCondition: varchar("marketCondition", { length: 50 }), // حالة السوق (bullish, bearish, neutral)
+  
+  // معايير التقلب المتقدمة
+  impliedVolatility: int("impliedVolatility"), // IV كنسبة مئوية * 100 (e.g., 2500 = 25%)
+  ivRankPercentile: int("ivRankPercentile"), // IV Percentile (0-100)
+  volatilitySkew: int("volatilitySkew"), // Volatility Skew * 100 (يمكن أن يكون سالب)
+  ivScore: int("ivScore"), // درجة التقلب الضمني (0-100)
+  skewScore: int("skewScore"), // درجة انحراف التقلب (0-100)
+  
+  // بيانات الرسوم البيانية
+  priceHistory: json("priceHistory"), // سجل الأسعار [{date, price}, ...]
+  volatilityHistory: json("volatilityHistory"), // سجل التقلب [{date, iv}, ...]
   
   status: mysqlEnum("status", ["active", "completed", "cancelled"]).default("active").notNull(),
   notes: text("notes"),
