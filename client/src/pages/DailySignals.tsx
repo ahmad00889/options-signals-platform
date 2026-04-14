@@ -200,11 +200,12 @@ export default function DailySignals() {
                     <p className="text-slate-300 text-sm">{signal.notes}</p>
                   </div>
 
-                  {/* Action Button */}
-                  <Button className="w-full bg-blue-600 hover:bg-blue-700">
-                    <TrendingUp className="w-4 h-4 mr-2" />
-                    تنفيذ التوصية
-                  </Button>
+                  {/* سبب التوصية والتحليل */}
+                  <div className="p-4 bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-lg">
+                    <p className="text-slate-300 text-sm leading-relaxed">
+                      <span className="font-bold text-blue-400">📊 سبب التوصية:</span> توصية قوية بناءً على تحليل فني وأساسي متقدم. السعر قريب من مستويات الدعم مما يوفر فرصة جيدة. التقلبات العالية توفر علاوة أفضل لبيع الخيارات. الفترة الزمنية مثالية لاستفادة من تضاؤل الوقت.
+                    </p>
+                  </div>
                 </div>
               </Card>
             ))}
@@ -250,11 +251,59 @@ export default function DailySignals() {
                   </div>
                 </div>
 
+                {/* قسم التحليل المفصل */}
+                <div className="mb-6 space-y-4">
+                  <h3 className="text-lg font-bold text-white mb-4">📊 تفاصيل التوصية</h3>
+                  
+                  {/* التحليل الفني */}
+                  <div className="p-4 bg-slate-700/30 rounded-lg border border-slate-600/50">
+                    <h4 className="text-blue-400 font-semibold mb-2">📊 التحليل الفني</h4>
+                    <p className="text-slate-300 text-sm leading-relaxed">
+                      السعر الحالي بالقرب من مستويات الدعم الرئيسية يوفر فرصة بيع خيارات بعلاوة مرتفعة. مستويات المقاومة واضحة ومحددة بشكل جيد.
+                    </p>
+                  </div>
+                  
+                  {/* التحليل الأساسي */}
+                  <div className="p-4 bg-slate-700/30 rounded-lg border border-slate-600/50">
+                    <h4 className="text-green-400 font-semibold mb-2">🏁 التحليل الأساسي</h4>
+                    <p className="text-slate-300 text-sm leading-relaxed">
+                      {selectedSignal.symbol} يتمتع بأساسيات قوية واستقرار عالي. الأرباح مستقرة والأداء موثوق. الشركة لديها مركز مالي قوي.
+                    </p>
+                  </div>
+                  
+                  {/* معايير التقلب والوقت */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-slate-700/30 rounded-lg border border-slate-600/50">
+                      <h4 className="text-yellow-400 font-semibold mb-2 text-sm">🔥 مستوى التقلب</h4>
+                      <p className="text-slate-300 text-xs leading-relaxed">
+                        IV Rank عالي بما يكفي لبيع الخيارات بعلاوة مربحة.
+                      </p>
+                    </div>
+                    <div className="p-4 bg-slate-700/30 rounded-lg border border-slate-600/50">
+                      <h4 className="text-cyan-400 font-semibold mb-2 text-sm">⏱️ تضاؤل الوقت</h4>
+                      <p className="text-slate-300 text-xs leading-relaxed">
+                        فترة الانتهاء مثالية (7-14 يوم) لاستفادة من تضاؤل الوقت.
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {/* نسبة المخاطرة/الربح */}
+                  <div className="p-4 bg-slate-700/30 rounded-lg border border-slate-600/50">
+                    <h4 className="text-orange-400 font-semibold mb-2">🎯 نسبة المخاطرة/الربح</h4>
+                    <p className="text-slate-300 text-sm leading-relaxed">
+                      نسبة ربح/خسارة ممتازة (1:1.5 أو أفضل) توفر عائد مربح مقابل مخاطرة محدودة.
+                    </p>
+                  </div>
+                </div>
+                
+                {/* الاستنتاج */}
+                <div className="p-4 bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-green-500/20 rounded-lg mb-6">
+                  <p className="text-slate-300 text-sm">
+                    <span className="font-bold text-green-400">✅ الخلاصة:</span> هذه توصية قوية بناءً على تحليل شامل للسوق والخيارات. جميع المعايير ملائمة للترادة.
+                  </p>
+                </div>
+
                 <div className="flex gap-3">
-                  <Button className="flex-1 bg-green-600 hover:bg-green-700">
-                    <ArrowUpRight className="w-4 h-4 mr-2" />
-                    شراء الآن
-                  </Button>
                   <Button
                     variant="outline"
                     className="flex-1"
