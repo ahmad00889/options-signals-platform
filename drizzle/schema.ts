@@ -66,9 +66,20 @@ export const signals = mysqlTable("signals", {
   ivScore: int("ivScore"), // درجة التقلب الضمني (0-100)
   skewScore: int("skewScore"), // درجة انحراف التقلب (0-100)
   
+  // معايير اليونانيات (Greeks) - حاسمة لتداول الخيارات
+  theta: int("theta"), // Theta - تضاؤل القيمة يومياً (بالسنتات)
+  gamma: int("gamma"), // Gamma - سرعة تسارع الدلتا * 10000
+  vega: int("vega"), // Vega - حساسية العقد لتغير IV * 100
+  rho: int("rho"), // Rho - حساسية العقد لتغير أسعار الفائدة * 100
+  thetaScore: int("thetaScore"), // درجة Theta (0-100) - كم جيد تضاؤل الوقت
+  gammaScore: int("gammaScore"), // درجة Gamma (0-100) - مدى أمان الدلتا
+  vegaScore: int("vegaScore"), // درجة Vega (0-100) - حماية من تغيرات IV
+  greeksInterpretation: text("greeksInterpretation"), // شرح تفسيري لمعايير اليونانيات
+  
   // بيانات الرسوم البيانية
   priceHistory: json("priceHistory"), // سجل الأسعار [{date, price}, ...]
   volatilityHistory: json("volatilityHistory"), // سجل التقلب [{date, iv}, ...]
+  greeksHistory: json("greeksHistory"), // سجل اليونانيات [{date, theta, gamma, vega}, ...]
   
   status: mysqlEnum("status", ["active", "completed", "cancelled"]).default("active").notNull(),
   notes: text("notes"),
