@@ -11,6 +11,7 @@ import { calculateAllAdvancedSignalsIndicators } from "./advanced-signals-indica
 import { calculateAllPriceActionIndicators } from "./price-action-indicators";
 import { calculateAllFundamentalCatalystsIndicators, createEarningsEvent, createCatalyst } from "./fundamental-catalysts-indicators";
 import { calculateAllSentimentAndAlternativeData, EXAMPLE_FINANCIAL_TWEETS, EXAMPLE_NEWS_HEADLINES, createTrendData } from "./nlp-sentiment-analysis";
+import { calculateAllMacroeconomicData, EXAMPLE_ECONOMIC_EVENTS } from "./macroeconomic-analysis";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -116,6 +117,10 @@ export const appRouter = router({
         [85, 90, 88, 92, 87]
       );
       
+      const macroeconomicData = calculateAllMacroeconomicData(
+        3.2, 3.5, 2.8, 2.1, 4.75, 500, 0.8, 18, 1.2, EXAMPLE_ECONOMIC_EVENTS
+      );
+      
       return {
         ...signal,
         advancedIndicators,
@@ -123,6 +128,7 @@ export const appRouter = router({
         priceActionIndicators,
         fundamentalCatalystsIndicators,
         sentimentAndAlternativeData,
+        macroeconomicData,
       };
     }),
 

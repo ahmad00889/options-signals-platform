@@ -1210,6 +1210,201 @@ export default function SignalDetails() {
           </Card>
         )}
 
+        {/* البيانات الاقتصادية الكلية */}
+        {signal.macroeconomicData && (
+          <Card className="trading-card border-amber-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-amber-500" />
+                البيانات الاقتصادية الكلية
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* بيانات التضخم */}
+                <div className="p-4 bg-gradient-to-br from-red-500/10 to-red-900/10 rounded-lg border border-red-500/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm text-muted-foreground">التضخم والأسعار 📊</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      signal.macroeconomicData.inflation.score >= 75 ? 'bg-green-500/30 text-green-300' :
+                      signal.macroeconomicData.inflation.score >= 50 ? 'bg-yellow-500/20 text-yellow-400' :
+                      'bg-red-500/30 text-red-300'
+                    }`}>
+                      {signal.macroeconomicData.inflation.score}%
+                    </span>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">CPI (السنوي):</div>
+                    <div className="text-lg font-bold text-red-400">{signal.macroeconomicData.inflation.cpiYoY}%</div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">PPI (السنوي):</div>
+                    <div className="text-lg font-bold text-red-400">{signal.macroeconomicData.inflation.ppiYoY}%</div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">الاتجاه:</div>
+                    <div className="text-sm font-semibold text-red-300">
+                      {signal.macroeconomicData.inflation.inflationTrend === 'rising' ? '📈 صاعد' :
+                       signal.macroeconomicData.inflation.inflationTrend === 'falling' ? '📉 هابط' :
+                       '➡️ مستقر'}
+                    </div>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                    {signal.macroeconomicData.inflation.interpretation}
+                  </div>
+                </div>
+
+                {/* قرارات الفائدة */}
+                <div className="p-4 bg-gradient-to-br from-orange-500/10 to-orange-900/10 rounded-lg border border-orange-500/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm text-muted-foreground">الفائدة الفيدرالية 🏦</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      signal.macroeconomicData.fedRate.score >= 75 ? 'bg-green-500/30 text-green-300' :
+                      signal.macroeconomicData.fedRate.score >= 50 ? 'bg-yellow-500/20 text-yellow-400' :
+                      'bg-red-500/30 text-red-300'
+                    }`}>
+                      {signal.macroeconomicData.fedRate.score}%
+                    </span>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">السعر الحالي:</div>
+                    <div className="text-lg font-bold text-orange-400">{signal.macroeconomicData.fedRate.currentRate}%</div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">الاتجاه:</div>
+                    <div className="text-sm font-semibold text-orange-300">
+                      {signal.macroeconomicData.fedRate.rateTrend === 'hiking' ? '📈 صاعد' :
+                       signal.macroeconomicData.fedRate.rateTrend === 'cutting' ? '📉 هابط' :
+                       '➡️ مستقر'}
+                    </div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">آخر قرار:</div>
+                    <div className="text-sm font-semibold text-orange-300">{signal.macroeconomicData.fedRate.lastDecision}</div>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                    {signal.macroeconomicData.fedRate.interpretation}
+                  </div>
+                </div>
+              </div>
+
+              {/* مؤشرات اتساع السوق */}
+              <div className="mt-6 p-4 bg-gradient-to-br from-purple-500/10 to-purple-900/10 rounded-lg border border-purple-500/30">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm text-muted-foreground">مؤشرات اتساع السوق 📈</span>
+                  <span className={`text-xs px-2 py-1 rounded ${
+                    signal.macroeconomicData.marketBreadth.breadthScore >= 75 ? 'bg-green-500/30 text-green-300' :
+                    signal.macroeconomicData.marketBreadth.breadthScore >= 50 ? 'bg-yellow-500/20 text-yellow-400' :
+                    'bg-red-500/30 text-red-300'
+                  }`}>
+                    {signal.macroeconomicData.marketBreadth.breadthScore}%
+                  </span>
+                </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                  <div className="p-2 bg-slate-800 rounded">
+                    <div className="text-xs text-muted-foreground mb-1">TICK</div>
+                    <div className="text-sm font-bold text-purple-400">{signal.macroeconomicData.marketBreadth.tick}</div>
+                  </div>
+                  <div className="p-2 bg-slate-800 rounded">
+                    <div className="text-xs text-muted-foreground mb-1">TRIN</div>
+                    <div className="text-sm font-bold text-purple-400">{signal.macroeconomicData.marketBreadth.trin.toFixed(2)}</div>
+                  </div>
+                  <div className="p-2 bg-slate-800 rounded">
+                    <div className="text-xs text-muted-foreground mb-1">VIX</div>
+                    <div className="text-sm font-bold text-purple-400">{signal.macroeconomicData.marketBreadth.vix}</div>
+                  </div>
+                  <div className="p-2 bg-slate-800 rounded">
+                    <div className="text-xs text-muted-foreground mb-1">A/D</div>
+                    <div className="text-sm font-bold text-purple-400">{signal.macroeconomicData.marketBreadth.advanceDecline.toFixed(2)}</div>
+                  </div>
+                </div>
+                
+                <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                  {signal.macroeconomicData.marketBreadth.interpretation}
+                </div>
+              </div>
+
+              {/* الأجندة الاقتصادية */}
+              <div className="mt-6 p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-900/10 rounded-lg border border-cyan-500/30">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm text-muted-foreground">الأجندة الاقتصادية 📅</span>
+                  <span className={`text-xs px-2 py-1 rounded ${
+                    signal.macroeconomicData.economicCalendar.riskLevel === 'critical' ? 'bg-red-500/30 text-red-300' :
+                    signal.macroeconomicData.economicCalendar.riskLevel === 'high' ? 'bg-orange-500/20 text-orange-400' :
+                    signal.macroeconomicData.economicCalendar.riskLevel === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
+                    'bg-green-500/20 text-green-400'
+                  }`}>
+                    {signal.macroeconomicData.economicCalendar.riskLevel === 'critical' ? '🔴 حرج' :
+                     signal.macroeconomicData.economicCalendar.riskLevel === 'high' ? '🟠 مرتفع' :
+                     signal.macroeconomicData.economicCalendar.riskLevel === 'medium' ? '🟡 متوسط' :
+                     '🟢 منخفض'}
+                  </span>
+                </div>
+                
+                <div className="mb-3">
+                  <div className="text-xs text-muted-foreground mb-2">الأحداث الحرجة (24 ساعة):</div>
+                  {signal.macroeconomicData.economicCalendar.criticalEventsNext24h.length > 0 ? (
+                    <div className="space-y-1">
+                      {signal.macroeconomicData.economicCalendar.criticalEventsNext24h.map((event, idx) => (
+                        <div key={idx} className="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded">
+                          {event.nameAr} - {new Date(event.date).toLocaleDateString('ar-SA')}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-xs text-muted-foreground px-2 py-1">لا توجد أحداث حرجة</div>
+                  )}
+                </div>
+                
+                <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                  {signal.macroeconomicData.economicCalendar.recommendation}
+                </div>
+              </div>
+
+              {/* الدرجة المركبة */}
+              <div className="mt-6 p-4 bg-gradient-to-r from-amber-500/10 to-yellow-500/10 rounded-lg border border-amber-500/30">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">درجة البيئة الاقتصادية</span>
+                  <span className="text-3xl font-bold text-amber-400">{signal.macroeconomicData.macroScore}%</span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-3 mt-3">
+                  <div
+                    className="bg-gradient-to-r from-amber-500 to-yellow-500 h-3 rounded-full"
+                    style={{ width: `${Math.min(100, signal.macroeconomicData.macroScore)}%` }}
+                  ></div>
+                </div>
+                <div className="mt-3 text-center">
+                  <span className={`text-sm font-bold px-3 py-1 rounded-full ${
+                    signal.macroeconomicData.overallMacroSignal === 'strong_bullish' ? 'bg-green-500/30 text-green-300' :
+                    signal.macroeconomicData.overallMacroSignal === 'bullish' ? 'bg-green-500/20 text-green-400' :
+                    signal.macroeconomicData.overallMacroSignal === 'neutral' ? 'bg-yellow-500/20 text-yellow-400' :
+                    signal.macroeconomicData.overallMacroSignal === 'bearish' ? 'bg-red-500/20 text-red-400' :
+                    'bg-red-500/30 text-red-300'
+                  }`}>
+                    {signal.macroeconomicData.overallMacroSignal === 'strong_bullish' ? '🟢 بايليش قوي' :
+                     signal.macroeconomicData.overallMacroSignal === 'bullish' ? '🟢 بايليش' :
+                     signal.macroeconomicData.overallMacroSignal === 'neutral' ? '⚪ محايد' :
+                     signal.macroeconomicData.overallMacroSignal === 'bearish' ? '🔴 بيريش' :
+                     '🔴 بيريش قوي'}
+                  </span>
+                </div>
+                <div className="mt-3 text-center text-xs text-muted-foreground">
+                  {signal.macroeconomicData.tradingRecommendation}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* سيكولوجية الجماهير والمشاعر */}
         {signal.sentimentAndAlternativeData && (
           <Card className="trading-card border-indigo-500/30">
