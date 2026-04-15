@@ -177,11 +177,11 @@ export default function Dashboard() {
                       </div>
                       <div className="text-right">
                         {(() => {
-                          const isBullish = signal.strategyType.includes('bull');
-                          return isBullish ? (
-                            <ArrowUpRight className="w-6 h-6 text-green-500" />
-                          ) : (
+                          const isBearish = signal.strategyType.includes('bear');
+                          return isBearish ? (
                             <ArrowDownLeft className="w-6 h-6 text-red-500" />
+                          ) : (
+                            <ArrowUpRight className="w-6 h-6 text-green-500" />
                           );
                         })()}
                       </div>
