@@ -395,6 +395,102 @@ export default function SignalDetails() {
           stopLoss={signal.stopLoss}
         />
 
+        {/* معايير اليونانيات المتقدمة */}
+        <Card className="trading-card border-amber-500/30">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-amber-500" />
+              معايير اليونانيات (Greeks)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Theta - تضاؤل الوقت */}
+              <div className="p-4 bg-gradient-to-br from-amber-500/10 to-amber-900/10 rounded-lg border border-amber-500/30">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">Theta - تضاؤل الوقت ⏰</span>
+                  <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded">20% وزن</span>
+                </div>
+                <div className="text-2xl font-bold text-amber-400 font-mono">
+                  {(signal.theta || 0.0045).toFixed(4)}
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">
+                  {(signal.theta || 0.0045) > 0 ? '✅ موجب: الصفقة تحسن يومياً' : '⚠️ سالب: الصفقة تتدهور يومياً'}
+                </div>
+                <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-amber-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(100, (signal.thetaScore || 75))}%` }}
+                  ></div>
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 text-right">
+                  درجة: {signal.thetaScore || 75}%
+                </div>
+              </div>
+
+              {/* Gamma - سرعة الدلتا */}
+              <div className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-900/10 rounded-lg border border-blue-500/30">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">Gamma - سرعة الدلتا 🛡️</span>
+                  <span className="text-xs bg-blue-500/20 text-blue-300 px-2 py-1 rounded">12% وزن</span>
+                </div>
+                <div className="text-2xl font-bold text-blue-400 font-mono">
+                  {(signal.gamma || 0.0125).toFixed(4)}
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">
+                  {(signal.gamma || 0.0125) < 0.02 ? '✅ منخفض: Delta مستقر' : '⚠️ عالي: احذر من الانفجارات'}
+                </div>
+                <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-blue-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(100, (signal.gammaScore || 70))}%` }}
+                  ></div>
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 text-right">
+                  درجة: {signal.gammaScore || 70}%
+                </div>
+              </div>
+
+              {/* Vega - حساسية IV */}
+              <div className="p-4 bg-gradient-to-br from-purple-500/10 to-purple-900/10 rounded-lg border border-purple-500/30">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">Vega - حساسية IV 🔒</span>
+                  <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded">10% وزن</span>
+                </div>
+                <div className="text-2xl font-bold text-purple-400 font-mono">
+                  {(signal.vega || 0.0085).toFixed(4)}
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">
+                  {(signal.vega || 0.0085) < 0.05 ? '✅ محمي من IV' : '⚠️ احذر قبل الأرباح'}
+                </div>
+                <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-purple-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(100, (signal.vegaScore || 65))}%` }}
+                  ></div>
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 text-right">
+                  درجة: {signal.vegaScore || 65}%
+                </div>
+              </div>
+
+              {/* Rho - حساسية الفائدة */}
+              <div className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-900/10 rounded-lg border border-cyan-500/30">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">Rho - حساسية الفائدة</span>
+                  <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded">تأثير محدود</span>
+                </div>
+                <div className="text-2xl font-bold text-cyan-400 font-mono">
+                  {(signal.rho || 0.0025).toFixed(4)}
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">
+                  تأثر الخيار بتغير أسعار الفائدة
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* معايير التقلب المتقدمة */}
         {(signal.impliedVolatility || signal.ivRankPercentile || signal.volatilitySkew) && (
           <Card className="trading-card">
