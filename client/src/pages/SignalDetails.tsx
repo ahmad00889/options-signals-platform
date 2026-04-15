@@ -1390,8 +1390,8 @@ export default function SignalDetails() {
                     signal.macroeconomicData.overallMacroSignal === 'bearish' ? 'bg-red-500/20 text-red-400' :
                     'bg-red-500/30 text-red-300'
                   }`}>
-                    {signal.macroeconomicData.overallMacroSignal === 'strong_bullish' ? '🟢 بايليش قوي' :
-                     signal.macroeconomicData.overallMacroSignal === 'bullish' ? '🟢 بايليش' :
+                    {signal.macroeconomicData.overallMacroSignal === 'strong_bullish' ? '🟢 إيجابي قوي' :
+                     signal.macroeconomicData.overallMacroSignal === 'bullish' ? '🟢 إيجابي' :
                      signal.macroeconomicData.overallMacroSignal === 'neutral' ? '⚪ محايد' :
                      signal.macroeconomicData.overallMacroSignal === 'bearish' ? '🔴 بيريش' :
                      '🔴 بيريش قوي'}
@@ -1568,8 +1568,8 @@ export default function SignalDetails() {
                     signal.sentimentAndAlternativeData.overallSentimentSignal === 'bearish' ? 'bg-red-500/20 text-red-400' :
                     'bg-red-500/30 text-red-300'
                   }`}>
-                    {signal.sentimentAndAlternativeData.overallSentimentSignal === 'strong_bullish' ? '🟢 بايليش قوي' :
-                     signal.sentimentAndAlternativeData.overallSentimentSignal === 'bullish' ? '🟢 بايليش' :
+                    {signal.sentimentAndAlternativeData.overallSentimentSignal === 'strong_bullish' ? '🟢 إيجابي قوي' :
+                     signal.sentimentAndAlternativeData.overallSentimentSignal === 'bullish' ? '🟢 إيجابي' :
                      signal.sentimentAndAlternativeData.overallSentimentSignal === 'neutral' ? '⚪ محايد' :
                      signal.sentimentAndAlternativeData.overallSentimentSignal === 'bearish' ? '🔴 بيريش' :
                      '🔴 بيريش قوي'}

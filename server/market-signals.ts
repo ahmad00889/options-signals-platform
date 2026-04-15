@@ -72,17 +72,21 @@ export async function generateRealTimeSignals(
 
       // تحديد نقاط الدخول والخروج
       const entryPrice = stockData.price;
+      // للاستراتيجيات الهبوطية (Bear): الهدف يجب أن يكون أقل من سعر الدخول
+      // للاستراتيجيات الصعودية (Bull): الهدف يجب أن يكون أعلى من سعر الدخول
       const exitPrice = signalData.signal === 'BUY' 
-        ? stockData.price * 1.02 
-        : stockData.price * 0.98;
+        ? stockData.price * 1.02  // Bull: صعود - الهدف أعلى
+        : stockData.price * 0.98;  // Bear: هبوط - الهدف أقل
       
       const expectedProfit = Math.abs(exitPrice - entryPrice);
       
       // حساب الربح والخسارة بناءً على العلاوات
       const premiumReceived = expectedProfit * 0.5; // العلاوة المستلمة
       const premiumPaid = expectedProfit * 0.3; // العلاوة المدفوعة
+      // المعادلة الصحيحة: (العلاوة المستلمة - العلاوة المدفوعة) × 100
       const maxProfitValue = (premiumReceived - premiumPaid) * 100; // الربح الأقصى
-      const maxLossValue = -(entryPrice * 0.03 * 100); // الخسارة القصوى (سالب)
+      // الخسارة القصوى: سالبة دائماً
+      const maxLossValue = -Math.abs(entryPrice * 0.03 * 100); // الخسارة القصوى (سالب)
       const profitPercentage = (expectedProfit / entryPrice) * 100;
 
       const newSignal = {
