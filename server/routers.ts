@@ -7,6 +7,7 @@ import { invokeLLM } from "./_core/llm";
 import { generateRealTimeSignals, updateLiveSignals, closeSignal } from "./market-signals";
 import { fetchAllRealSignals } from "./integrated-signals";
 import { calculateAllAdvancedIndicators } from "./calculate-indicators";
+import { calculateAllAdvancedSignalsIndicators } from "./advanced-signals-indicators";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -42,9 +43,25 @@ export const appRouter = router({
         signal.resistanceLevel || 0
       );
       
+      // حساب المؤشرات المتقدمة الجديدة (UOA, Dark Pool, Insider Trading)
+      const advancedSignalsIndicators = calculateAllAdvancedSignalsIndicators(
+        0, // callVolume
+        0, // putVolume
+        100, // averageCallVolume
+        100, // averagePutVolume
+        0, // darkPoolVolume
+        100, // totalVolume
+        0, // priceMovement
+        0, // insiderBuyCount
+        0, // insiderSellCount
+        0, // insiderBuyVolume
+        0  // insiderSellVolume
+      );
+      
       return {
         ...signal,
         advancedIndicators,
+        advancedSignalsIndicators,
       };
     }),
 

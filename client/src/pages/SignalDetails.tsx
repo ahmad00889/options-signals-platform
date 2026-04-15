@@ -700,6 +700,128 @@ export default function SignalDetails() {
           </Card>
         )}
 
+        {/* المؤشرات المتقدمة الجديدة (UOA, Dark Pool, Insider Trading) */}
+        {signal.advancedSignalsIndicators && (
+          <Card className="trading-card border-purple-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-purple-500" />
+                مؤشرات الإشارات المتقدمة
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Unusual Options Activity (UOA) */}
+                <div className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-900/10 rounded-lg border border-cyan-500/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">نشاط الخيارات غير المعتاد 🚀</span>
+                    <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded">30% وزن</span>
+                  </div>
+                  <div className="text-2xl font-bold text-cyan-400 font-mono">
+                    {signal.advancedSignalsIndicators.uoa.volumeMultiplier.toFixed(2)}x
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">
+                    {signal.advancedSignalsIndicators.uoa.activityLevel === 'very_high' ? '🔴 استثنائي جداً' : signal.advancedSignalsIndicators.uoa.activityLevel === 'high' ? '🟠 مرتفع جداً' : signal.advancedSignalsIndicators.uoa.activityLevel === 'moderate' ? '🟡 معتدل' : '🟢 منخفض'}
+                  </div>
+                  <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                    <div
+                      className="bg-cyan-500 h-2 rounded-full"
+                      style={{ width: `${Math.min(100, signal.advancedSignalsIndicators.uoa.score)}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 text-right">
+                    درجة: {signal.advancedSignalsIndicators.uoa.score}%
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2 p-2 bg-slate-800 rounded">
+                    {signal.advancedSignalsIndicators.uoa.interpretation}
+                  </div>
+                </div>
+
+                {/* Dark Pool Prints */}
+                <div className="p-4 bg-gradient-to-br from-violet-500/10 to-violet-900/10 rounded-lg border border-violet-500/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">الغرف المظلمة 🕵️</span>
+                    <span className="text-xs bg-violet-500/20 text-violet-300 px-2 py-1 rounded">25% وزن</span>
+                  </div>
+                  <div className="text-2xl font-bold text-violet-400 font-mono">
+                    {signal.advancedSignalsIndicators.darkPool.volumePercentage.toFixed(1)}%
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">
+                    {signal.advancedSignalsIndicators.darkPool.direction === 'bullish' ? '📈 صعودي' : signal.advancedSignalsIndicators.darkPool.direction === 'bearish' ? '📉 هبوطي' : '➡️ محايد'}
+                  </div>
+                  <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                    <div
+                      className="bg-violet-500 h-2 rounded-full"
+                      style={{ width: `${Math.min(100, signal.advancedSignalsIndicators.darkPool.score)}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 text-right">
+                    درجة: {signal.advancedSignalsIndicators.darkPool.score}%
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2 p-2 bg-slate-800 rounded">
+                    {signal.advancedSignalsIndicators.darkPool.interpretation}
+                  </div>
+                </div>
+
+                {/* Insider Trading */}
+                <div className="p-4 bg-gradient-to-br from-amber-500/10 to-amber-900/10 rounded-lg border border-amber-500/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">تداولات المطلعين 💼</span>
+                    <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded">45% وزن</span>
+                  </div>
+                  <div className="text-2xl font-bold text-amber-400 font-mono">
+                    {signal.advancedSignalsIndicators.insiderTrading.netBuySell > 0 ? '+' : ''}{signal.advancedSignalsIndicators.insiderTrading.netBuySell}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">
+                    {signal.advancedSignalsIndicators.insiderTrading.sentiment === 'very_bullish' ? '🟢🟢 صعودي جداً' : signal.advancedSignalsIndicators.insiderTrading.sentiment === 'bullish' ? '🟢 صعودي' : signal.advancedSignalsIndicators.insiderTrading.sentiment === 'neutral' ? '⚪ محايد' : signal.advancedSignalsIndicators.insiderTrading.sentiment === 'bearish' ? '🔴 هبوطي' : '🔴🔴 هبوطي جداً'}
+                  </div>
+                  <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                    <div
+                      className="bg-amber-500 h-2 rounded-full"
+                      style={{ width: `${Math.min(100, signal.advancedSignalsIndicators.insiderTrading.score)}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 text-right">
+                    درجة: {signal.advancedSignalsIndicators.insiderTrading.score}%
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2 p-2 bg-slate-800 rounded">
+                    {signal.advancedSignalsIndicators.insiderTrading.interpretation}
+                  </div>
+                </div>
+              </div>
+
+              {/* الإشارة الكلية */}
+              <div className="mt-6 p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg border border-purple-500/30">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">الإشارة الكلية</span>
+                  <span className="text-3xl font-bold text-purple-400">{signal.advancedSignalsIndicators.combinedScore}%</span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-3 mt-3">
+                  <div
+                    className="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full"
+                    style={{ width: `${Math.min(100, signal.advancedSignalsIndicators.combinedScore)}%` }}
+                  ></div>
+                </div>
+                <div className="mt-3 text-center">
+                  <span className={`text-sm font-bold px-3 py-1 rounded-full ${
+                    signal.advancedSignalsIndicators.overallSignal === 'strong_buy' ? 'bg-green-500/30 text-green-300' :
+                    signal.advancedSignalsIndicators.overallSignal === 'buy' ? 'bg-green-500/20 text-green-400' :
+                    signal.advancedSignalsIndicators.overallSignal === 'hold' ? 'bg-yellow-500/20 text-yellow-400' :
+                    signal.advancedSignalsIndicators.overallSignal === 'sell' ? 'bg-red-500/20 text-red-400' :
+                    'bg-red-500/30 text-red-300'
+                  }`}>
+                    {signal.advancedSignalsIndicators.overallSignal === 'strong_buy' ? '🟢 شراء قوي' :
+                     signal.advancedSignalsIndicators.overallSignal === 'buy' ? '🟢 شراء' :
+                     signal.advancedSignalsIndicators.overallSignal === 'hold' ? '⚪ انتظر' :
+                     signal.advancedSignalsIndicators.overallSignal === 'sell' ? '🔴 بيع' :
+                     '🔴 بيع قوي'}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* معايير التقلب المتقدمة */}
         {(signal.impliedVolatility || signal.ivRankPercentile || signal.volatilitySkew) && (
           <Card className="trading-card">
