@@ -12,6 +12,9 @@ import { calculateAllPriceActionIndicators } from "./price-action-indicators";
 import { calculateAllFundamentalCatalystsIndicators, createEarningsEvent, createCatalyst } from "./fundamental-catalysts-indicators";
 import { calculateAllSentimentAndAlternativeData, EXAMPLE_FINANCIAL_TWEETS, EXAMPLE_NEWS_HEADLINES, createTrendData } from "./nlp-sentiment-analysis";
 import { calculateAllMacroeconomicData, EXAMPLE_ECONOMIC_EVENTS } from "./macroeconomic-analysis";
+import { fetchFinancialNews, analyzeNewsHeadlineSentiment } from "./real-news-api";
+import { fetchAllEconomicData } from "./real-fred-api";
+import { fetchStockTwitsSentiment } from "./real-stocktwits-api";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -98,38 +101,84 @@ export const appRouter = router({
         upcomingCatalysts
       );
       
-      // حساب مؤشرات المشاعر والبيانات البديلة
-      const trendData = [
-        createTrendData(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), 45),
-        createTrendData(new Date(Date.now() - 20 * 24 * 60 * 60 * 1000), 52),
-        createTrendData(new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), 68),
-        createTrendData(new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), 75),
-        createTrendData(new Date(Date.now()), 82),
-      ];
-      
-      const sentimentAndAlternativeData = calculateAllSentimentAndAlternativeData(
-        EXAMPLE_FINANCIAL_TWEETS,
-        EXAMPLE_NEWS_HEADLINES,
-        ['Bloomberg', 'Reuters', 'CNBC'],
-        signal.symbol || 'MSFT',
-        trendData,
-        ['Product Launch', 'Earnings', 'Merger News'],
-        [85, 90, 88, 92, 87]
-      );
-      
-      const macroeconomicData = calculateAllMacroeconomicData(
-        3.2, 3.5, 2.8, 2.1, 4.75, 500, 0.8, 18, 1.2, EXAMPLE_ECONOMIC_EVENTS
-      );
-      
-      return {
-        ...signal,
-        advancedIndicators,
-        advancedSignalsIndicators,
-        priceActionIndicators,
-        fundamentalCatalystsIndicators,
-        sentimentAndAlternativeData,
-        macroeconomicData,
-      };
+      // جلب البيانات الحقيقية من APIs المجانية
+      try {
+        const newsData = await fetchFinancialNews(signal.symbol || 'MSFT', 10);
+        const newsHeadlines = newsData.map(n => n.title);
+        const newsSentiment = analyzeNewsHeadlineSentiment(newsHeadlines);
+        
+        const stockTwitsSentiment = await fetchStockTwitsSentiment(signal.symbol || 'MSFT', 30);
+        
+        const economicData = await fetchAllEconomicData();
+        
+        // استخدام البيانات الحقيقية في حساب المؤشرات
+        const sentimentAndAlternativeData = calculateAllSentimentAndAlternativeData(
+          stockTwitsSentiment.recentTwits.map(t => t.body),
+          newsHeadlines,
+          newsData.map(n => n.source),
+          signal.symbol || 'MSFT',
+          [], // Google Trends data
+          [], // Catalysts
+          [newsSentiment.sentimentScore, stockTwitsSentiment.sentimentScore, 75]
+        );
+        
+        const macroeconomicData = calculateAllMacroeconomicData(
+          economicData.cpi,
+          economicData.ppi,
+          economicData.gdpGrowth,
+          economicData.unemployment,
+          economicData.fedRate,
+          500, // VIX
+          0.8, // TICK
+          18, // TRIN
+          1.2, // Market Breadth
+          [] // Economic Events
+        );
+        
+        return {
+          ...signal,
+          advancedIndicators,
+          advancedSignalsIndicators,
+          priceActionIndicators,
+          fundamentalCatalystsIndicators,
+          sentimentAndAlternativeData,
+          macroeconomicData,
+        };
+      } catch (error) {
+        console.error('Error fetching real-time data:', error);
+        // Fallback to mock data if APIs fail
+        const trendData = [
+          createTrendData(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), 45),
+          createTrendData(new Date(Date.now() - 20 * 24 * 60 * 60 * 1000), 52),
+          createTrendData(new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), 68),
+          createTrendData(new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), 75),
+          createTrendData(new Date(Date.now()), 82),
+        ];
+        
+        const sentimentAndAlternativeData = calculateAllSentimentAndAlternativeData(
+          EXAMPLE_FINANCIAL_TWEETS,
+          EXAMPLE_NEWS_HEADLINES,
+          ['Bloomberg', 'Reuters', 'CNBC'],
+          signal.symbol || 'MSFT',
+          trendData,
+          ['Product Launch', 'Earnings', 'Merger News'],
+          [85, 90, 88, 92, 87]
+        );
+        
+        const macroeconomicData = calculateAllMacroeconomicData(
+          3.2, 3.5, 2.8, 2.1, 4.75, 500, 0.8, 18, 1.2, EXAMPLE_ECONOMIC_EVENTS
+        );
+        
+        return {
+          ...signal,
+          advancedIndicators,
+          advancedSignalsIndicators,
+          priceActionIndicators,
+          fundamentalCatalystsIndicators,
+          sentimentAndAlternativeData,
+          macroeconomicData,
+        };
+      }
     }),
 
     create: protectedProcedure.input((input: any) => input).mutation(async ({ input, ctx }) => {

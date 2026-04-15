@@ -1489,7 +1489,7 @@ export default function SignalDetails() {
                   <div className="mb-3">
                     <div className="text-xs text-muted-foreground mb-2">المصادر:</div>
                     <div className="flex flex-wrap gap-1">
-                      {signal.sentimentAndAlternativeData.newsSentiment.sources.slice(0, 2).map((source, idx) => (
+                      {signal.sentimentAndAlternativeData.newsSentiment.sources.slice(0, 2).map((source: any, idx: number) => (
                         <span key={idx} className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded">
                           {source}
                         </span>

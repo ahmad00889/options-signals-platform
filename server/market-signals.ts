@@ -77,6 +77,12 @@ export async function generateRealTimeSignals(
         : stockData.price * 0.98;
       
       const expectedProfit = Math.abs(exitPrice - entryPrice);
+      
+      // حساب الربح والخسارة بناءً على العلاوات
+      const premiumReceived = expectedProfit * 0.5; // العلاوة المستلمة
+      const premiumPaid = expectedProfit * 0.3; // العلاوة المدفوعة
+      const maxProfitValue = (premiumReceived - premiumPaid) * 100; // الربح الأقصى
+      const maxLossValue = -(entryPrice * 0.03 * 100); // الخسارة القصوى (سالب)
       const profitPercentage = (expectedProfit / entryPrice) * 100;
 
       const newSignal = {
@@ -90,9 +96,9 @@ export async function generateRealTimeSignals(
         contractType: signalData.signal === 'BUY' ? 'put' as const : 'call' as const,
         expirationDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         entryDate: new Date(),
-        premiumReceived: Math.round(expectedProfit * 100 * 0.5),
-        maxProfit: Math.round(expectedProfit * 100),
-        maxLoss: Math.round(entryPrice * 100 * 0.03),
+        premiumReceived: Math.round(premiumReceived * 100),
+        maxProfit: Math.round(maxProfitValue),
+        maxLoss: Math.round(maxLossValue),
         successProbability: Math.round(signalData.confidence * 100),
         delta: Math.round((signalData.signal === 'BUY' ? callDelta : putDelta) * 100),
         ivRank: Math.round(ivRank),
