@@ -10,6 +10,7 @@ import { calculateAllAdvancedIndicators } from "./calculate-indicators";
 import { calculateAllAdvancedSignalsIndicators } from "./advanced-signals-indicators";
 import { calculateAllPriceActionIndicators } from "./price-action-indicators";
 import { calculateAllFundamentalCatalystsIndicators, createEarningsEvent, createCatalyst } from "./fundamental-catalysts-indicators";
+import { calculateAllSentimentAndAlternativeData, EXAMPLE_FINANCIAL_TWEETS, EXAMPLE_NEWS_HEADLINES, createTrendData } from "./nlp-sentiment-analysis";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -96,12 +97,32 @@ export const appRouter = router({
         upcomingCatalysts
       );
       
+      // حساب مؤشرات المشاعر والبيانات البديلة
+      const trendData = [
+        createTrendData(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), 45),
+        createTrendData(new Date(Date.now() - 20 * 24 * 60 * 60 * 1000), 52),
+        createTrendData(new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), 68),
+        createTrendData(new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), 75),
+        createTrendData(new Date(Date.now()), 82),
+      ];
+      
+      const sentimentAndAlternativeData = calculateAllSentimentAndAlternativeData(
+        EXAMPLE_FINANCIAL_TWEETS,
+        EXAMPLE_NEWS_HEADLINES,
+        ['Bloomberg', 'Reuters', 'CNBC'],
+        signal.symbol || 'MSFT',
+        trendData,
+        ['Product Launch', 'Earnings', 'Merger News'],
+        [85, 90, 88, 92, 87]
+      );
+      
       return {
         ...signal,
         advancedIndicators,
         advancedSignalsIndicators,
         priceActionIndicators,
         fundamentalCatalystsIndicators,
+        sentimentAndAlternativeData,
       };
     }),
 

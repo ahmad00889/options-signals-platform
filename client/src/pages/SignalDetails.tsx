@@ -1210,6 +1210,181 @@ export default function SignalDetails() {
           </Card>
         )}
 
+        {/* سيكولوجية الجماهير والمشاعر */}
+        {signal.sentimentAndAlternativeData && (
+          <Card className="trading-card border-indigo-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-indigo-500" />
+                سيكولوجية الجماهير والمشاعر
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* X/Twitter Sentiment */}
+                <div className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-900/10 rounded-lg border border-blue-500/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm text-muted-foreground">مشاعر X/Twitter 🐦</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      signal.sentimentAndAlternativeData.xSentiment.score >= 80 ? 'bg-green-500/30 text-green-300' :
+                      signal.sentimentAndAlternativeData.xSentiment.score >= 60 ? 'bg-green-500/20 text-green-400' :
+                      signal.sentimentAndAlternativeData.xSentiment.score >= 40 ? 'bg-yellow-500/20 text-yellow-400' :
+                      signal.sentimentAndAlternativeData.xSentiment.score >= 20 ? 'bg-red-500/20 text-red-400' :
+                      'bg-red-500/30 text-red-300'
+                    }`}>
+                      {signal.sentimentAndAlternativeData.xSentiment.score}%
+                    </span>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">عدد التغريدات:</div>
+                    <div className="text-lg font-bold text-blue-400">{signal.sentimentAndAlternativeData.xSentiment.tweets.length}</div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">متوسط المشاعر:</div>
+                    <div className="text-sm font-semibold text-blue-300">
+                      {signal.sentimentAndAlternativeData.xSentiment.averageSentiment > 0 ? '+' : ''}{(signal.sentimentAndAlternativeData.xSentiment.averageSentiment * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-2">الكلمات الرائجة:</div>
+                    <div className="flex flex-wrap gap-1">
+                      {signal.sentimentAndAlternativeData.xSentiment.trendingKeywords.slice(0, 3).map((keyword, idx) => (
+                        <span key={idx} className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded">
+                          {keyword}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                    {signal.sentimentAndAlternativeData.xSentiment.interpretation}
+                  </div>
+                </div>
+
+                {/* News Sentiment */}
+                <div className="p-4 bg-gradient-to-br from-orange-500/10 to-orange-900/10 rounded-lg border border-orange-500/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm text-muted-foreground">مشاعر الأخبار 📰</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      signal.sentimentAndAlternativeData.newsSentiment.newsScore >= 80 ? 'bg-green-500/30 text-green-300' :
+                      signal.sentimentAndAlternativeData.newsSentiment.newsScore >= 60 ? 'bg-green-500/20 text-green-400' :
+                      signal.sentimentAndAlternativeData.newsSentiment.newsScore >= 40 ? 'bg-yellow-500/20 text-yellow-400' :
+                      signal.sentimentAndAlternativeData.newsSentiment.newsScore >= 20 ? 'bg-red-500/20 text-red-400' :
+                      'bg-red-500/30 text-red-300'
+                    }`}>
+                      {signal.sentimentAndAlternativeData.newsSentiment.newsScore}%
+                    </span>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">عدد العناوين:</div>
+                    <div className="text-lg font-bold text-orange-400">{signal.sentimentAndAlternativeData.newsSentiment.recentNewsCount}</div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">متوسط مشاعر الأخبار:</div>
+                    <div className="text-sm font-semibold text-orange-300">
+                      {signal.sentimentAndAlternativeData.newsSentiment.averageSentiment > 0 ? '+' : ''}{(signal.sentimentAndAlternativeData.newsSentiment.averageSentiment * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-2">المصادر:</div>
+                    <div className="flex flex-wrap gap-1">
+                      {signal.sentimentAndAlternativeData.newsSentiment.sources.slice(0, 2).map((source, idx) => (
+                        <span key={idx} className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded">
+                          {source}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                    {signal.sentimentAndAlternativeData.newsSentiment.interpretation}
+                  </div>
+                </div>
+
+                {/* Google Trends */}
+                <div className="p-4 bg-gradient-to-br from-red-500/10 to-red-900/10 rounded-lg border border-red-500/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm text-muted-foreground">اتجاهات البحث 🔍</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      signal.sentimentAndAlternativeData.googleTrends.trendsScore >= 80 ? 'bg-green-500/30 text-green-300' :
+                      signal.sentimentAndAlternativeData.googleTrends.trendsScore >= 60 ? 'bg-green-500/20 text-green-400' :
+                      signal.sentimentAndAlternativeData.googleTrends.trendsScore >= 40 ? 'bg-yellow-500/20 text-yellow-400' :
+                      signal.sentimentAndAlternativeData.googleTrends.trendsScore >= 20 ? 'bg-red-500/20 text-red-400' :
+                      'bg-red-500/30 text-red-300'
+                    }`}>
+                      {signal.sentimentAndAlternativeData.googleTrends.trendsScore}%
+                    </span>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">مصطلح البحث:</div>
+                    <div className="text-sm font-semibold text-red-300">{signal.sentimentAndAlternativeData.googleTrends.searchTerm}</div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">الاتجاه:</div>
+                    <div className="text-lg font-bold text-red-400">
+                      {signal.sentimentAndAlternativeData.googleTrends.trendingUp ? '📈 صاعد' : '📉 هابط'}
+                    </div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">قوة الاتجاه:</div>
+                    <div className="w-full bg-slate-700 rounded-full h-2">
+                      <div
+                        className="bg-red-500 h-2 rounded-full"
+                        style={{ width: `${Math.min(100, signal.sentimentAndAlternativeData.googleTrends.trendIntensity)}%` }}
+                      ></div>
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1 text-right">
+                      {signal.sentimentAndAlternativeData.googleTrends.trendIntensity}%
+                    </div>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                    {signal.sentimentAndAlternativeData.googleTrends.interpretation}
+                  </div>
+                </div>
+              </div>
+
+              {/* الدرجة المركبة */}
+              <div className="mt-6 p-4 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-lg border border-indigo-500/30">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">درجة المشاعر الكلية</span>
+                  <span className="text-3xl font-bold text-indigo-400">{signal.sentimentAndAlternativeData.combinedScore}%</span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-3 mt-3">
+                  <div
+                    className="bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full"
+                    style={{ width: `${Math.min(100, signal.sentimentAndAlternativeData.combinedScore)}%` }}
+                  ></div>
+                </div>
+                <div className="mt-3 text-center">
+                  <span className={`text-sm font-bold px-3 py-1 rounded-full ${
+                    signal.sentimentAndAlternativeData.overallSentimentSignal === 'strong_bullish' ? 'bg-green-500/30 text-green-300' :
+                    signal.sentimentAndAlternativeData.overallSentimentSignal === 'bullish' ? 'bg-green-500/20 text-green-400' :
+                    signal.sentimentAndAlternativeData.overallSentimentSignal === 'neutral' ? 'bg-yellow-500/20 text-yellow-400' :
+                    signal.sentimentAndAlternativeData.overallSentimentSignal === 'bearish' ? 'bg-red-500/20 text-red-400' :
+                    'bg-red-500/30 text-red-300'
+                  }`}>
+                    {signal.sentimentAndAlternativeData.overallSentimentSignal === 'strong_bullish' ? '🟢 بايليش قوي' :
+                     signal.sentimentAndAlternativeData.overallSentimentSignal === 'bullish' ? '🟢 بايليش' :
+                     signal.sentimentAndAlternativeData.overallSentimentSignal === 'neutral' ? '⚪ محايد' :
+                     signal.sentimentAndAlternativeData.overallSentimentSignal === 'bearish' ? '🔴 بيريش' :
+                     '🔴 بيريش قوي'}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* الخلاصة */}
         <Card className="trading-card bg-gradient-to-r from-slate-800 to-slate-900 border-slate-700">
           <CardHeader>
