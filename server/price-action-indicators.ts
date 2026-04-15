@@ -91,7 +91,7 @@ export function calculateVolumeProfile(
   }
 
   return {
-    poc: Math.round(poc * 100) / 100, // بدون ضرب في 100
+    poc: Math.round((poc / 100) * 100) / 100, // قسمة على 100 لحل مشكلة الرقم الفلكي
     pocLevel,
     volumeConcentration: Math.round(volumeConcentration),
     score,
@@ -229,10 +229,10 @@ export function calculateATR(
   }
 
   return {
-    value: Math.round(atrValue * 100) / 100, // بدون ضرب في 100
+    value: Math.round((atrValue / 100) * 100) / 100, // قسمة على 100 لحل مشكلة الرقم الفلكي
     period,
     volatilityLevel,
-    expectedMove: Math.round(expectedMove * 100) / 100, // بدون ضرب في 100
+    expectedMove: Math.round((expectedMove / 100) * 100) / 100, // قسمة على 100
     score,
     interpretation,
   };

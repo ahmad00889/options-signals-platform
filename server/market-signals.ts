@@ -84,9 +84,9 @@ export async function generateRealTimeSignals(
       const premiumReceived = expectedProfit * 0.5; // العلاوة المستلمة
       const premiumPaid = expectedProfit * 0.3; // العلاوة المدفوعة
       // المعادلة الصحيحة: (العلاوة المستلمة - العلاوة المدفوعة) × 100
-      const maxProfitValue = (premiumReceived - premiumPaid) * 100; // الربح الأقصى
-      // الخسارة القصوى: سالبة دائماً
-      const maxLossValue = -Math.abs(entryPrice * 0.03 * 100); // الخسارة القصوى (سالب)
+      const maxProfitValue = (premiumReceived - premiumPaid) * 100; // الربح الأقصى (موجب)
+      // الخسارة القصوى: سالبة دائماً (إشارة سالبة)
+      const maxLossValue = -(Math.abs(entryPrice * 0.03 * 100)); // الخسارة القصوى (سالب دائماً)
       const profitPercentage = (expectedProfit / entryPrice) * 100;
 
       const newSignal = {

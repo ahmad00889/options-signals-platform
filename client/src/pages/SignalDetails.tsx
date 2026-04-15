@@ -298,7 +298,7 @@ export default function SignalDetails() {
               <div className="bg-red-500/10 rounded-lg p-4">
                 <label className="text-sm text-muted-foreground">الخسارة القصوى</label>
                 <p className="metric-value text-red-500 mt-2 font-mono">
-                  {formatCurrency(Math.abs(signal.maxLoss))}
+                  {formatCurrency(signal.maxLoss)}
                 </p>
               </div>
               <div className="bg-blue-500/10 rounded-lg p-4">

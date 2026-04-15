@@ -177,9 +177,9 @@ export function calculateMaxPain(
   }
 
   return {
-    price: Math.round(maxPainPrice * 100) / 100,
+    price: Math.round((maxPainPrice / 100) * 100) / 100, // قسمة على 100 لحل مشكلة الرقم الفلكي
     direction,
-    percentage,
+    percentage: Math.round(percentage / 100), // قسمة على 100
     score,
   };
 }
