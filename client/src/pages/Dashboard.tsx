@@ -176,11 +176,14 @@ export default function Dashboard() {
                         </div>
                       </div>
                       <div className="text-right">
-                        {signal.exitPrice > signal.entryPrice ? (
-                          <ArrowUpRight className="w-6 h-6 text-green-500" />
-                        ) : (
-                          <ArrowDownLeft className="w-6 h-6 text-red-500" />
-                        )}
+                        {(() => {
+                          const isBullish = signal.strategyType.includes('bull');
+                          return isBullish ? (
+                            <ArrowUpRight className="w-6 h-6 text-green-500" />
+                          ) : (
+                            <ArrowDownLeft className="w-6 h-6 text-red-500" />
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>

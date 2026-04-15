@@ -32,15 +32,18 @@ export const signals = mysqlTable("signals", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull().references(() => users.id),
   symbol: varchar("symbol", { length: 20 }).notNull(), // SPY, QQQ, AAPL, MSFT, SPX, etc.
-  strategyType: mysqlEnum("strategyType", ["bull_put_spread", "bear_call_spread", "iron_condor", "naked_put", "covered_call"]).notNull(),
+  strategyType: mysqlEnum("strategyType", ["bull_call_spread", "bear_call_spread", "bull_put_spread", "bear_put_spread", "iron_condor", "naked_put", "covered_call"]).notNull(),
   entryPrice: int("entryPrice").notNull(), // stored as cents (e.g., 45000 = $450.00)
   exitPrice: int("exitPrice").notNull(), // target exit price in cents
   stopLoss: int("stopLoss").notNull(), // stop loss in cents
-  strikePrice: int("strikePrice").notNull(), // strike price in cents
+  strikePrice: int("strikePrice").notNull(), // strike price in cents (short leg)
+  longStrikePrice: int("longStrikePrice"), // long leg strike price for spreads (in cents)
   contractType: mysqlEnum("contractType", ["call", "put"]).notNull(),
   expirationDate: timestamp("expirationDate").notNull(), // options expiration date
   entryDate: timestamp("entryDate").notNull(), // when to enter the trade
+  livePrice: int("livePrice"), // current market price in cents (updated via API)
   premiumReceived: int("premiumReceived").notNull(), // premium in cents
+  premiumPaid: int("premiumPaid"), // premium paid for long leg (for spreads)
   maxProfit: int("maxProfit").notNull(), // max profit in cents
   maxLoss: int("maxLoss").notNull(), // max loss in cents
   successProbability: int("successProbability").notNull(), // 85 = 85%
@@ -80,6 +83,14 @@ export const signals = mysqlTable("signals", {
   priceHistory: json("priceHistory"), // سجل الأسعار [{date, price}, ...]
   volatilityHistory: json("volatilityHistory"), // سجل التقلب [{date, iv}, ...]
   greeksHistory: json("greeksHistory"), // سجل اليونانيات [{date, theta, gamma, vega}, ...]
+  
+  // معلومات Spreads والـ Legs
+  spreadWidth: int("spreadWidth"), // الفارق بين السترايك (في السنتات)
+  netCredit: int("netCredit"), // صافي العلاوة المستلمة (في السنتات)
+  
+  // معلومات التوقيت والمنطقة الزمنية
+  daysToExpiration: int("daysToExpiration"), // عدد الأيام المتبقية
+  timezone: varchar("timezone", { length: 50 }).default("UTC"), // المنطقة الزمنية (EST, UTC, Mecca Time)
   
   status: mysqlEnum("status", ["active", "completed", "cancelled"]).default("active").notNull(),
   notes: text("notes"),

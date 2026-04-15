@@ -1,0 +1,1 @@
+ALTER TABLE `signals` MODIFY COLUMN `strategyType` enum('bull_call_spread','bear_call_spread','bull_put_spread','bear_put_spread','iron_condor','naked_put','covered_call') NOT NULL;

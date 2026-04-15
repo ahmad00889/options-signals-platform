@@ -36,6 +36,20 @@
       "when": 1776224415494,
       "tag": "0004_regular_mesmero",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1776225898611,
+      "tag": "0005_melodic_captain_stacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1776227518182,
+      "tag": "0006_nebulous_thaddeus_ross",
+      "breakpoints": true
     }
   ]
 }

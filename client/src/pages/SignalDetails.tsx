@@ -7,6 +7,7 @@ import { ArrowLeft, TrendingUp, AlertCircle, BarChart3, Zap, CheckCircle2 } from
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 
+
 export default function SignalDetails() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
@@ -59,9 +60,20 @@ export default function SignalDetails() {
     );
   }
 
+  // استخدام دالة التنسيق الصحيحة
   const formatCurrency = (cents: number) => {
-    return `$${(cents / 100).toFixed(2)}`;
+    const dollars = cents / 100;
+    if (dollars >= 0) {
+      return `+$${dollars.toFixed(2)}`;
+    } else {
+      return `-$${Math.abs(dollars).toFixed(2)}`;
+    }
   };
+  
+  // حساب DTE
+  const daysToExpiration = signal.daysToExpiration || Math.ceil(
+    (new Date(signal.expirationDate).getTime() - new Date(signal.entryDate).getTime()) / (1000 * 60 * 60 * 24)
+  );
 
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString("ar-SA", {
@@ -75,7 +87,7 @@ export default function SignalDetails() {
 
   const profitPotential = signal.maxProfit;
   const riskAmount = Math.abs(signal.maxLoss);
-  const riskRewardRatio = (profitPotential / riskAmount).toFixed(2);
+  const riskRewardRatio = riskAmount > 0 ? (profitPotential / riskAmount).toFixed(2) : '0';
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
@@ -121,11 +133,19 @@ export default function SignalDetails() {
                 </p>
               </div>
               <div>
-                <label className="text-sm text-muted-foreground">سعر التنفيذ (Strike)</label>
+                <label className="text-sm text-muted-foreground">سعر التنفيذ - Short Leg</label>
                 <p className="text-lg font-bold text-foreground mt-1 font-mono">
                   {formatCurrency(signal.strikePrice)}
                 </p>
               </div>
+              {signal.longStrikePrice && (
+                <div>
+                  <label className="text-sm text-muted-foreground">سعر التنفيذ - Long Leg</label>
+                  <p className="text-lg font-bold text-foreground mt-1 font-mono">
+                    {formatCurrency(signal.longStrikePrice)}
+                  </p>
+                </div>
+              )}
               <div>
                 <label className="text-sm text-muted-foreground">احتمالية النجاح</label>
                 <p className="text-lg font-bold text-yellow-500 mt-1">
@@ -144,13 +164,21 @@ export default function SignalDetails() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-sm text-muted-foreground">السعر</label>
+                <label className="text-sm text-muted-foreground">سعر السهم (Entry Price)</label>
                 <p className="metric-value text-green-500 font-mono">
                   {formatCurrency(signal.entryPrice)}
                 </p>
               </div>
+              {signal.livePrice && (
+                <div>
+                  <label className="text-sm text-muted-foreground">السعر الحالي (Live Price)</label>
+                  <p className="text-lg font-bold text-blue-500 font-mono">
+                    {formatCurrency(signal.livePrice)}
+                  </p>
+                </div>
+              )}
               <div>
-                <label className="text-sm text-muted-foreground">التاريخ</label>
+                <label className="text-sm text-muted-foreground">التاريخ ({signal.timezone || 'UTC'})</label>
                 <p className="text-sm text-foreground">
                   {formatDate(signal.entryDate)}
                 </p>
@@ -161,6 +189,22 @@ export default function SignalDetails() {
                   {formatCurrency(signal.premiumReceived)}
                 </p>
               </div>
+              {signal.premiumPaid && (
+                <div>
+                  <label className="text-sm text-muted-foreground">العلاوة المدفوعة (Long Leg)</label>
+                  <p className="text-lg font-bold text-red-500 font-mono">
+                    {formatCurrency(signal.premiumPaid)}
+                  </p>
+                </div>
+              )}
+              {signal.netCredit && (
+                <div>
+                  <label className="text-sm text-muted-foreground">صافي العلاوة</label>
+                  <p className="text-lg font-bold text-green-500 font-mono">
+                    {formatCurrency(signal.netCredit)}
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -182,14 +226,58 @@ export default function SignalDetails() {
                 </p>
               </div>
               <div>
-                <label className="text-sm text-muted-foreground">تاريخ الانتهاء</label>
+                <label className="text-sm text-muted-foreground">تاريخ الانتهاء ({signal.timezone || 'UTC'})</label>
                 <p className="text-sm text-foreground">
                   {formatDate(signal.expirationDate)}
+                </p>
+              </div>
+              <div>
+                <label className="text-sm text-muted-foreground">الأيام المتبقية (DTE)</label>
+                <p className="text-lg font-bold text-yellow-500 font-mono">
+                  {daysToExpiration} يوم
                 </p>
               </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Spreads Information */}
+        {(signal.spreadWidth || signal.longStrikePrice) && (
+          <Card className="trading-card border-purple-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-purple-500" />
+                معلومات Spreads
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="text-sm text-muted-foreground">العقد الأول (Short Leg)</label>
+                  <p className="text-sm text-foreground mt-2">
+                    بيع {signal.contractType === 'call' ? 'Call' : 'Put'} بسعر {formatCurrency(signal.strikePrice)}
+                  </p>
+                </div>
+                {signal.longStrikePrice && (
+                  <div>
+                    <label className="text-sm text-muted-foreground">العقد الثاني (Long Leg)</label>
+                    <p className="text-sm text-foreground mt-2">
+                      شراء {signal.contractType === 'call' ? 'Call' : 'Put'} بسعر {formatCurrency(signal.longStrikePrice)}
+                    </p>
+                  </div>
+                )}
+                {signal.spreadWidth && (
+                  <div>
+                    <label className="text-sm text-muted-foreground">الفارق بين السترايك</label>
+                    <p className="text-lg font-bold text-foreground font-mono mt-2">
+                      {formatCurrency(signal.spreadWidth)}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Risk/Reward Analysis */}
         <Card className="trading-card">
