@@ -579,6 +579,142 @@ export default function SignalDetails() {
           </CardContent>
         </Card>
 
+        {/* المؤشرات المتقدمة الجديدة */}
+        <Card className="trading-card border-pink-500/30">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-pink-500" />
+              المؤشرات المتقدمة (PCR, OI, Max Pain)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Put/Call Ratio (PCR) */}
+              <div className="p-4 bg-gradient-to-br from-pink-500/10 to-pink-900/10 rounded-lg border border-pink-500/30">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">نسبة الشراء/البيع (PCR) 📊</span>
+                  <span className="text-xs bg-pink-500/20 text-pink-300 px-2 py-1 rounded">35% وزن</span>
+                </div>
+                <div className="text-2xl font-bold text-pink-400 font-mono">
+                  {(signal.putCallRatio || 1.0).toFixed(2)}
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">
+                  {signal.pcrInterpretation === 'bullish' ? '📈 صعودي' : signal.pcrInterpretation === 'bearish' ? '📉 هبوطي' : '➡️ محايد'}
+                </div>
+                <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-pink-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(100, (signal.pcrScore || 50))}%` }}
+                  ></div>
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 text-right">
+                  درجة: {signal.pcrScore || 50}%
+                </div>
+              </div>
+
+              {/* Open Interest Score */}
+              <div className="p-4 bg-gradient-to-br from-green-500/10 to-green-900/10 rounded-lg border border-green-500/30">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">الفائدة المفتوحة (OI) 💪</span>
+                  <span className="text-xs bg-green-500/20 text-green-300 px-2 py-1 rounded">10% وزن</span>
+                </div>
+                <div className="text-2xl font-bold text-green-400 font-mono">
+                  {(signal.totalOpenInterest || 0).toLocaleString()}
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">
+                  {(signal.oiScore || 50) >= 80 ? '✅ عالية جداً' : (signal.oiScore || 50) >= 60 ? '✅ جيدة' : '⚠️ منخفضة'}
+                </div>
+                <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-green-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(100, (signal.oiScore || 50))}%` }}
+                  ></div>
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 text-right">
+                  درجة: {signal.oiScore || 50}%
+                </div>
+              </div>
+
+              {/* Volume Score */}
+              <div className="p-4 bg-gradient-to-br from-orange-500/10 to-orange-900/10 rounded-lg border border-orange-500/30">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">حجم التداول 🔥</span>
+                  <span className="text-xs bg-orange-500/20 text-orange-300 px-2 py-1 rounded">20% وزن</span>
+                </div>
+                <div className="text-2xl font-bold text-orange-400 font-mono">
+                  {(signal.callVolume || 0).toLocaleString()}
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">
+                  Call: {(signal.callVolume || 0).toLocaleString()} | Put: {(signal.putVolume || 0).toLocaleString()}
+                </div>
+                <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-orange-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(100, (signal.volumeScore || 50))}%` }}
+                  ></div>
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 text-right">
+                  درجة: {signal.volumeScore || 50}%
+                </div>
+              </div>
+
+              {/* Max Pain */}
+              <div className="p-4 bg-gradient-to-br from-indigo-500/10 to-indigo-900/10 rounded-lg border border-indigo-500/30">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-muted-foreground">الألم الأقصى (Max Pain) 🎯</span>
+                  <span className="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded">10% وزن</span>
+                </div>
+                <div className="text-2xl font-bold text-indigo-400 font-mono">
+                  {signal.maxPain ? formatCurrency(signal.maxPain) : 'غير محدد'}
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">
+                  {signal.maxPainDirection === 'up' ? '📈 صعود' : signal.maxPainDirection === 'down' ? '📉 هبوط' : '➡️ محايد'} ({signal.maxPainPercentage ? (signal.maxPainPercentage / 100).toFixed(2) : '0'}%)
+                </div>
+                <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                  <div
+                    className="bg-indigo-500 h-2 rounded-full"
+                    style={{ width: `${Math.min(100, (signal.maxPainScore || 50))}%` }}
+                  ></div>
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 text-right">
+                  درجة: {signal.maxPainScore || 50}%
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* درجة المؤشرات المتقدمة الكلية */}
+        {signal.advancedIndicatorsScore && (
+          <Card className="trading-card border-rose-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-rose-500" />
+                درجة المؤشرات المتقدمة
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">الدرجة الكلية</span>
+                  <span className="text-3xl font-bold text-rose-400">{signal.advancedIndicatorsScore}%</span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-3">
+                  <div
+                    className="bg-gradient-to-r from-rose-500 to-pink-500 h-3 rounded-full"
+                    style={{ width: `${Math.min(100, signal.advancedIndicatorsScore)}%` }}
+                  ></div>
+                </div>
+                {signal.advancedIndicatorsInterpretation && (
+                  <p className="text-sm text-foreground leading-relaxed mt-4 p-3 bg-slate-800 rounded-lg border border-slate-700">
+                    {signal.advancedIndicatorsInterpretation}
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* معايير التقلب المتقدمة */}
         {(signal.impliedVolatility || signal.ivRankPercentile || signal.volatilitySkew) && (
           <Card className="trading-card">

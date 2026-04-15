@@ -50,6 +50,13 @@
       "when": 1776227518182,
       "tag": "0006_nebulous_thaddeus_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1776229508801,
+      "tag": "0007_rapid_gladiator",
+      "breakpoints": true
     }
   ]
 }
