@@ -822,6 +822,148 @@ export default function SignalDetails() {
           </Card>
         )}
 
+        {/* مؤشرات حركة السعر والتحليل الفني المتقدم */}
+        {signal.priceActionIndicators && (
+          <Card className="trading-card border-blue-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-blue-500" />
+                حركة السعر والتحليل الفني
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Volume Profile POC */}
+                <div className="p-4 bg-gradient-to-br from-sky-500/10 to-sky-900/10 rounded-lg border border-sky-500/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">بروفايل الحجم (POC) 📊</span>
+                    <span className="text-xs bg-sky-500/20 text-sky-300 px-2 py-1 rounded">25% وزن</span>
+                  </div>
+                  <div className="text-2xl font-bold text-sky-400 font-mono">
+                    ${signal.priceActionIndicators.volumeProfile.poc.toFixed(2)}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">
+                    {signal.priceActionIndicators.volumeProfile.pocLevel === 'support' ? '📈 دعم' : signal.priceActionIndicators.volumeProfile.pocLevel === 'resistance' ? '📉 مقاومة' : '➡️ محايد'}
+                  </div>
+                  <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                    <div
+                      className="bg-sky-500 h-2 rounded-full"
+                      style={{ width: `${Math.min(100, signal.priceActionIndicators.volumeProfile.score)}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 text-right">
+                    درجة: {signal.priceActionIndicators.volumeProfile.score}%
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2 p-2 bg-slate-800 rounded">
+                    {signal.priceActionIndicators.volumeProfile.interpretation}
+                  </div>
+                </div>
+
+                {/* Supply/Demand Zones */}
+                <div className="p-4 bg-gradient-to-br from-teal-500/10 to-teal-900/10 rounded-lg border border-teal-500/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">مناطق العرض/الطلب 🌟</span>
+                    <span className="text-xs bg-teal-500/20 text-teal-300 px-2 py-1 rounded">30% وزن</span>
+                  </div>
+                  <div className="text-sm text-muted-foreground mb-2">
+                    <span className="text-teal-400">مقاومة:</span> ${signal.priceActionIndicators.supplyDemand.supplyZone.low.toFixed(2)} - ${signal.priceActionIndicators.supplyDemand.supplyZone.high.toFixed(2)}
+                  </div>
+                  <div className="text-sm text-muted-foreground mb-3">
+                    <span className="text-teal-400">دعم:</span> ${signal.priceActionIndicators.supplyDemand.demandZone.low.toFixed(2)} - ${signal.priceActionIndicators.supplyDemand.demandZone.high.toFixed(2)}
+                  </div>
+                  <div className="text-xs text-muted-foreground mb-2">
+                    {signal.priceActionIndicators.supplyDemand.orderBlockStrength === 'very_strong' ? '🔴 قوية جداً' : signal.priceActionIndicators.supplyDemand.orderBlockStrength === 'strong' ? '🟠 قوية' : signal.priceActionIndicators.supplyDemand.orderBlockStrength === 'moderate' ? '🟡 معتدلة' : '🟢 ضعيفة'}
+                  </div>
+                  <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                    <div
+                      className="bg-teal-500 h-2 rounded-full"
+                      style={{ width: `${Math.min(100, signal.priceActionIndicators.supplyDemand.score)}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 text-right">
+                    درجة: {signal.priceActionIndicators.supplyDemand.score}%
+                  </div>
+                </div>
+
+                {/* ATR */}
+                <div className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-900/10 rounded-lg border border-blue-500/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">ATR - نطاق التذبذب 📈</span>
+                    <span className="text-xs bg-blue-500/20 text-blue-300 px-2 py-1 rounded">20% وزن</span>
+                  </div>
+                  <div className="text-2xl font-bold text-blue-400 font-mono">
+                    ${signal.priceActionIndicators.atr.value.toFixed(2)}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">
+                    {signal.priceActionIndicators.atr.volatilityLevel === 'very_high' ? '🔴 تقلب عالي جداً' : signal.priceActionIndicators.atr.volatilityLevel === 'high' ? '🟠 تقلب مرتفع' : signal.priceActionIndicators.atr.volatilityLevel === 'moderate' ? '🟡 تقلب معتدل' : signal.priceActionIndicators.atr.volatilityLevel === 'low' ? '🟢 تقلب منخفض' : '🟢 تقلب منخفض جداً'}
+                  </div>
+                  <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                    <div
+                      className="bg-blue-500 h-2 rounded-full"
+                      style={{ width: `${Math.min(100, signal.priceActionIndicators.atr.score)}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 text-right">
+                    درجة: {signal.priceActionIndicators.atr.score}%
+                  </div>
+                </div>
+
+                {/* Divergence */}
+                <div className="p-4 bg-gradient-to-br from-fuchsia-500/10 to-fuchsia-900/10 rounded-lg border border-fuchsia-500/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">الدايفرجنس ⚡</span>
+                    <span className="text-xs bg-fuchsia-500/20 text-fuchsia-300 px-2 py-1 rounded">25% وزن</span>
+                  </div>
+                  <div className="text-lg font-bold text-fuchsia-400">
+                    {signal.priceActionIndicators.divergence.type === 'bullish' ? '📈 دايفرجنس صعودي' : signal.priceActionIndicators.divergence.type === 'bearish' ? '📉 دايفرجنس هبوطي' : signal.priceActionIndicators.divergence.type === 'hidden_bullish' ? '📈 مخفي صعودي' : signal.priceActionIndicators.divergence.type === 'hidden_bearish' ? '📉 مخفي هبوطي' : '⚪ لا يوجد'}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">
+                    {signal.priceActionIndicators.divergence.strength === 'very_strong' ? '🔴 قوي جداً' : signal.priceActionIndicators.divergence.strength === 'strong' ? '🟠 قوي' : signal.priceActionIndicators.divergence.strength === 'moderate' ? '🟡 معتدل' : '🟢 ضعيف'}
+                  </div>
+                  <div className="mt-3 w-full bg-slate-700 rounded-full h-2">
+                    <div
+                      className="bg-fuchsia-500 h-2 rounded-full"
+                      style={{ width: `${Math.min(100, signal.priceActionIndicators.divergence.score)}%` }}
+                    ></div>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 text-right">
+                    درجة: {signal.priceActionIndicators.divergence.score}%
+                  </div>
+                </div>
+              </div>
+
+              {/* الإشارة التقنية الكلية */}
+              <div className="mt-6 p-4 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-lg border border-blue-500/30">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">الإشارة التقنية الكلية</span>
+                  <span className="text-3xl font-bold text-blue-400">{signal.priceActionIndicators.combinedScore}%</span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-3 mt-3">
+                  <div
+                    className="bg-gradient-to-r from-blue-500 to-cyan-500 h-3 rounded-full"
+                    style={{ width: `${Math.min(100, signal.priceActionIndicators.combinedScore)}%` }}
+                  ></div>
+                </div>
+                <div className="mt-3 text-center">
+                  <span className={`text-sm font-bold px-3 py-1 rounded-full ${
+                    signal.priceActionIndicators.overallTechnicalSignal === 'strong_buy' ? 'bg-green-500/30 text-green-300' :
+                    signal.priceActionIndicators.overallTechnicalSignal === 'buy' ? 'bg-green-500/20 text-green-400' :
+                    signal.priceActionIndicators.overallTechnicalSignal === 'hold' ? 'bg-yellow-500/20 text-yellow-400' :
+                    signal.priceActionIndicators.overallTechnicalSignal === 'sell' ? 'bg-red-500/20 text-red-400' :
+                    'bg-red-500/30 text-red-300'
+                  }`}>
+                    {signal.priceActionIndicators.overallTechnicalSignal === 'strong_buy' ? '🟢 شراء قوي' :
+                     signal.priceActionIndicators.overallTechnicalSignal === 'buy' ? '🟢 شراء' :
+                     signal.priceActionIndicators.overallTechnicalSignal === 'hold' ? '⚪ انتظر' :
+                     signal.priceActionIndicators.overallTechnicalSignal === 'sell' ? '🔴 بيع' :
+                     '🔴 بيع قوي'}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* معايير التقلب المتقدمة */}
         {(signal.impliedVolatility || signal.ivRankPercentile || signal.volatilitySkew) && (
           <Card className="trading-card">

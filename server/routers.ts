@@ -8,6 +8,7 @@ import { generateRealTimeSignals, updateLiveSignals, closeSignal } from "./marke
 import { fetchAllRealSignals } from "./integrated-signals";
 import { calculateAllAdvancedIndicators } from "./calculate-indicators";
 import { calculateAllAdvancedSignalsIndicators } from "./advanced-signals-indicators";
+import { calculateAllPriceActionIndicators } from "./price-action-indicators";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -58,10 +59,26 @@ export const appRouter = router({
         0  // insiderSellVolume
       );
       
+      // حساب مؤشرات حركة السعر والتحليل الفني المتقدم
+      const priceActionIndicators = calculateAllPriceActionIndicators(
+        signal.livePrice || signal.entryPrice || 0,
+        signal.resistanceLevel || 0,
+        signal.supportLevel || 0,
+        signal.livePrice || signal.entryPrice || 0,
+        signal.entryPrice || 0,
+        signal.resistanceLevel || 0,
+        signal.supportLevel || 0,
+        0, // volume
+        100, // averageVolume
+        [signal.resistanceLevel || 0, signal.resistanceLevel || 0],
+        [50, 45]
+      );
+      
       return {
         ...signal,
         advancedIndicators,
         advancedSignalsIndicators,
+        priceActionIndicators,
       };
     }),
 
