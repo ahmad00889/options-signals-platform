@@ -1058,6 +1058,158 @@ export default function SignalDetails() {
           </Card>
         )}
 
+        {/* البيانات الأساسية والأحداث المحفزة */}
+        {signal.fundamentalCatalystsIndicators && (
+          <Card className="trading-card border-purple-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 text-purple-500" />
+                البيانات الأساسية والأحداث المحفزة
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Earnings Data */}
+                <div className="p-4 bg-gradient-to-br from-purple-500/10 to-purple-900/10 rounded-lg border border-purple-500/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm text-muted-foreground">بيانات الأرباح 📊</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      signal.fundamentalCatalystsIndicators.earningsData.earningsRisk === 'very_high' ? 'bg-red-500/30 text-red-300' :
+                      signal.fundamentalCatalystsIndicators.earningsData.earningsRisk === 'high' ? 'bg-orange-500/30 text-orange-300' :
+                      signal.fundamentalCatalystsIndicators.earningsData.earningsRisk === 'moderate' ? 'bg-yellow-500/30 text-yellow-300' :
+                      signal.fundamentalCatalystsIndicators.earningsData.earningsRisk === 'low' ? 'bg-green-500/30 text-green-300' :
+                      'bg-blue-500/30 text-blue-300'
+                    }`}>
+                      {signal.fundamentalCatalystsIndicators.earningsData.earningsRisk === 'very_high' ? '🔴 خطر جداً' :
+                       signal.fundamentalCatalystsIndicators.earningsData.earningsRisk === 'high' ? '🟠 خطر مرتفع' :
+                       signal.fundamentalCatalystsIndicators.earningsData.earningsRisk === 'moderate' ? '🟡 خطر معتدل' :
+                       signal.fundamentalCatalystsIndicators.earningsData.earningsRisk === 'low' ? '🟢 خطر منخفض' :
+                       '🔵 آمن'}
+                    </span>
+                  </div>
+                  
+                  {signal.fundamentalCatalystsIndicators.earningsData.nextEarningsDate && (
+                    <div className="mb-3">
+                      <div className="text-xs text-muted-foreground mb-1">الأرباح التالية:</div>
+                      <div className="text-sm font-semibold text-purple-300">
+                        {new Date(signal.fundamentalCatalystsIndicators.earningsData.nextEarningsDate).toLocaleDateString('ar-SA')}
+                      </div>
+                      {signal.fundamentalCatalystsIndicators.earningsData.daysUntilEarnings !== undefined && (
+                        <div className="text-xs text-muted-foreground mt-1">
+                          خلال {signal.fundamentalCatalystsIndicators.earningsData.daysUntilEarnings} يوم
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">متوسط المفاجآت التاريخي:</div>
+                    <div className="text-lg font-bold text-purple-400">
+                      {signal.fundamentalCatalystsIndicators.earningsData.averageSurprise > 0 ? '+' : ''}{signal.fundamentalCatalystsIndicators.earningsData.averageSurprise.toFixed(2)}%
+                    </div>
+                  </div>
+                  
+                  <div className="mb-3">
+                    <div className="text-xs text-muted-foreground mb-1">مخاطر IV Crush:</div>
+                    <div className="w-full bg-slate-700 rounded-full h-2">
+                      <div
+                        className="bg-purple-500 h-2 rounded-full"
+                        style={{ width: `${Math.min(100, signal.fundamentalCatalystsIndicators.earningsData.ivCrushRisk)}%` }}
+                      ></div>
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1 text-right">
+                      {signal.fundamentalCatalystsIndicators.earningsData.ivCrushRisk}%
+                    </div>
+                  </div>
+                  
+                  <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                    {signal.fundamentalCatalystsIndicators.earningsData.interpretation}
+                  </div>
+                </div>
+
+                {/* Catalysts */}
+                <div className="p-4 bg-gradient-to-br from-pink-500/10 to-pink-900/10 rounded-lg border border-pink-500/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm text-muted-foreground">الأحداث المحفزة 🎯</span>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      signal.fundamentalCatalystsIndicators.catalysts.overallCatalystImpact === 'very_positive' ? 'bg-green-500/30 text-green-300' :
+                      signal.fundamentalCatalystsIndicators.catalysts.overallCatalystImpact === 'positive' ? 'bg-green-500/20 text-green-400' :
+                      signal.fundamentalCatalystsIndicators.catalysts.overallCatalystImpact === 'neutral' ? 'bg-yellow-500/20 text-yellow-400' :
+                      signal.fundamentalCatalystsIndicators.catalysts.overallCatalystImpact === 'negative' ? 'bg-red-500/20 text-red-400' :
+                      'bg-red-500/30 text-red-300'
+                    }`}>
+                      {signal.fundamentalCatalystsIndicators.catalysts.overallCatalystImpact === 'very_positive' ? '🟢 إيجابي جداً' :
+                       signal.fundamentalCatalystsIndicators.catalysts.overallCatalystImpact === 'positive' ? '🟢 إيجابي' :
+                       signal.fundamentalCatalystsIndicators.catalysts.overallCatalystImpact === 'neutral' ? '⚪ محايد' :
+                       signal.fundamentalCatalystsIndicators.catalysts.overallCatalystImpact === 'negative' ? '🔴 سلبي' :
+                       '🔴 سلبي جداً'}
+                    </span>
+                  </div>
+                  
+                  {signal.fundamentalCatalystsIndicators.catalysts.nextCatalyst && (
+                    <div className="mb-3">
+                      <div className="text-xs text-muted-foreground mb-1">الحدث القادم:</div>
+                      <div className="text-sm font-semibold text-pink-300">
+                        {signal.fundamentalCatalystsIndicators.catalysts.nextCatalyst.title}
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {new Date(signal.fundamentalCatalystsIndicators.catalysts.nextCatalyst.date).toLocaleDateString('ar-SA')}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {signal.fundamentalCatalystsIndicators.catalysts.upcomingCatalysts.length > 0 && (
+                    <div className="mb-3">
+                      <div className="text-xs text-muted-foreground mb-2">الأحداث القادمة:</div>
+                      <div className="space-y-2">
+                        {signal.fundamentalCatalystsIndicators.catalysts.upcomingCatalysts.slice(0, 2).map((catalyst, idx) => (
+                          <div key={idx} className="text-xs p-2 bg-slate-800 rounded">
+                            <div className="font-semibold text-pink-300">{catalyst.title}</div>
+                            <div className="text-muted-foreground text-xs">{new Date(catalyst.date).toLocaleDateString('ar-SA')}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="text-xs text-muted-foreground p-2 bg-slate-800 rounded">
+                    {signal.fundamentalCatalystsIndicators.catalysts.interpretation}
+                  </div>
+                </div>
+              </div>
+
+              {/* الدرجة المركبة */}
+              <div className="mt-6 p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg border border-purple-500/30">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">الدرجة الأساسية الكلية</span>
+                  <span className="text-3xl font-bold text-purple-400">{signal.fundamentalCatalystsIndicators.fundamentalScore}%</span>
+                </div>
+                <div className="w-full bg-slate-700 rounded-full h-3 mt-3">
+                  <div
+                    className="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full"
+                    style={{ width: `${Math.min(100, signal.fundamentalCatalystsIndicators.fundamentalScore)}%` }}
+                  ></div>
+                </div>
+                <div className="mt-3 text-center">
+                  <span className={`text-sm font-bold px-3 py-1 rounded-full ${
+                    signal.fundamentalCatalystsIndicators.overallFundamentalSignal === 'strong_buy' ? 'bg-green-500/30 text-green-300' :
+                    signal.fundamentalCatalystsIndicators.overallFundamentalSignal === 'buy' ? 'bg-green-500/20 text-green-400' :
+                    signal.fundamentalCatalystsIndicators.overallFundamentalSignal === 'hold' ? 'bg-yellow-500/20 text-yellow-400' :
+                    signal.fundamentalCatalystsIndicators.overallFundamentalSignal === 'sell' ? 'bg-red-500/20 text-red-400' :
+                    'bg-red-500/30 text-red-300'
+                  }`}>
+                    {signal.fundamentalCatalystsIndicators.overallFundamentalSignal === 'strong_buy' ? '🟢 شراء قوي' :
+                     signal.fundamentalCatalystsIndicators.overallFundamentalSignal === 'buy' ? '🟢 شراء' :
+                     signal.fundamentalCatalystsIndicators.overallFundamentalSignal === 'hold' ? '⚪ انتظر' :
+                     signal.fundamentalCatalystsIndicators.overallFundamentalSignal === 'sell' ? '🔴 بيع' :
+                     '🔴 بيع قوي'}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* الخلاصة */}
         <Card className="trading-card bg-gradient-to-r from-slate-800 to-slate-900 border-slate-700">
           <CardHeader>

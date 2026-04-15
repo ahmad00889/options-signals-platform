@@ -9,6 +9,7 @@ import { fetchAllRealSignals } from "./integrated-signals";
 import { calculateAllAdvancedIndicators } from "./calculate-indicators";
 import { calculateAllAdvancedSignalsIndicators } from "./advanced-signals-indicators";
 import { calculateAllPriceActionIndicators } from "./price-action-indicators";
+import { calculateAllFundamentalCatalystsIndicators, createEarningsEvent, createCatalyst } from "./fundamental-catalysts-indicators";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -74,11 +75,33 @@ export const appRouter = router({
         [50, 45]
       );
       
+      // حساب مؤشرات البيانات الأساسية والأحداث المحفزة
+      // تاريخ الأرباح التالي (محاكاة: بعد 30 يوم من الآن)
+      const nextEarningsDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      const lastFourEarnings = [
+        createEarningsEvent(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000), 'Q1', 2026, 1.25, 1.30, 2.5),
+        createEarningsEvent(new Date(Date.now() - 180 * 24 * 60 * 60 * 1000), 'Q4', 2025, 1.15, 1.10, -1.2),
+        createEarningsEvent(new Date(Date.now() - 270 * 24 * 60 * 60 * 1000), 'Q3', 2025, 1.05, 1.08, 1.8),
+        createEarningsEvent(new Date(Date.now() - 360 * 24 * 60 * 60 * 1000), 'Q2', 2025, 0.95, 0.98, 0.5),
+      ];
+      
+      const upcomingCatalysts = [
+        createCatalyst(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), 'earnings', 'Q2 2026 Earnings', 'إعلان أرباح الربع الثاني', 'neutral', 100),
+        createCatalyst(new Date(Date.now() + 60 * 24 * 60 * 60 * 1000), 'product_launch', 'New Product Launch', 'إطلاق منتج جديد', 'positive', 75),
+      ];
+      
+      const fundamentalCatalystsIndicators = calculateAllFundamentalCatalystsIndicators(
+        nextEarningsDate,
+        lastFourEarnings,
+        upcomingCatalysts
+      );
+      
       return {
         ...signal,
         advancedIndicators,
         advancedSignalsIndicators,
         priceActionIndicators,
+        fundamentalCatalystsIndicators,
       };
     }),
 
