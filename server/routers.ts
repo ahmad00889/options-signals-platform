@@ -6,6 +6,7 @@ import { getUserSignals, getSignalById, createSignal, getUserTrades, closeTrade,
 import { invokeLLM } from "./_core/llm";
 import { generateRealTimeSignals, updateLiveSignals, closeSignal } from "./market-signals";
 import { fetchAllRealSignals } from "./integrated-signals";
+import { calculateAllAdvancedIndicators } from "./calculate-indicators";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -28,7 +29,23 @@ export const appRouter = router({
     }),
     
     getById: protectedProcedure.input((input: any) => input).query(async ({ input }) => {
-      return getSignalById(input.id);
+      const signal = await getSignalById(input.id);
+      if (!signal) return undefined;
+      
+      // حساب المؤشرات المتقدمة
+      const advancedIndicators = calculateAllAdvancedIndicators(
+        signal.livePrice || signal.entryPrice || 0,
+        0, // callVolume - لا توجد بيانات حقيقية، نستخدم 0
+        0, // putVolume
+        0, // totalOpenInterest
+        signal.supportLevel || 0,
+        signal.resistanceLevel || 0
+      );
+      
+      return {
+        ...signal,
+        advancedIndicators,
+      };
     }),
 
     create: protectedProcedure.input((input: any) => input).mutation(async ({ input, ctx }) => {

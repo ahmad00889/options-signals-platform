@@ -92,33 +92,6 @@ export const signals = mysqlTable("signals", {
   daysToExpiration: int("daysToExpiration"), // عدد الأيام المتبقية
   timezone: varchar("timezone", { length: 50 }).default("UTC"), // المنطقة الزمنية (EST, UTC, Mecca Time)
   
-  // مؤشرات متقدمة جديدة
-  // 1. Put/Call Ratio (PCR) - نسبة الشراء إلى البيع
-  putCallRatio: int("putCallRatio"), // PCR * 1000 (e.g., 1200 = 1.2)
-  pcrInterpretation: varchar("pcrInterpretation", { length: 100 }), // تفسير PCR (bullish, bearish, neutral)
-  pcrScore: int("pcrScore"), // درجة PCR (0-100) - كم قوي الاتجاه
-  
-  // 2. Open Interest & Volume - الفائدة المفتوحة وحجم التداول
-  callOpenInterest: int("callOpenInterest"), // عدد عقود Call المفتوحة
-  putOpenInterest: int("putOpenInterest"), // عدد عقود Put المفتوحة
-  callVolume: int("callVolume"), // حجم تداول Call
-  putVolume: int("putVolume"), // حجم تداول Put
-  totalOpenInterest: int("totalOpenInterest"), // إجمالي الفائدة المفتوحة
-  oiVolumeRatio: int("oiVolumeRatio"), // نسبة OI/Volume * 100
-  oiScore: int("oiScore"), // درجة الفائدة المفتوحة (0-100)
-  volumeScore: int("volumeScore"), // درجة حجم التداول (0-100)
-  
-  // 3. Max Pain - نظرية الألم الأقصى
-  maxPain: int("maxPain"), // سعر Max Pain (في السنتات)
-  maxPainDistance: int("maxPainDistance"), // المسافة من السعر الحالي إلى Max Pain (في السنتات)
-  maxPainPercentage: int("maxPainPercentage"), // نسبة المسافة من السعر الحالي * 100
-  maxPainDirection: varchar("maxPainDirection", { length: 20 }), // الاتجاه (up, down, neutral)
-  maxPainScore: int("maxPainScore"), // درجة Max Pain (0-100)
-  
-  // درجات مركبة
-  advancedIndicatorsScore: int("advancedIndicatorsScore"), // درجة المؤشرات المتقدمة (0-100)
-  advancedIndicatorsInterpretation: text("advancedIndicatorsInterpretation"), // تفسير المؤشرات المتقدمة
-  
   status: mysqlEnum("status", ["active", "completed", "cancelled"]).default("active").notNull(),
   notes: text("notes"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
